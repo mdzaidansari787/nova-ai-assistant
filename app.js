@@ -85,6 +85,7 @@
     };
     conversations.unshift(conversation);
     currentId = conversation.id;
+    document.body.classList.remove("nova-composing");
     saveConversations();
     renderConversationList();
     renderMessages();
@@ -305,6 +306,7 @@
   async function sendMessage() {
     if (sending) return;
     const text = els.messageInput.value.trim();
+    document.body.classList.remove("nova-composing");
     if (!text) {
       if (pendingFiles.length) showToast("File analysis is not connected yet. Send a text message instead.");
       return;
@@ -466,7 +468,13 @@
     els.newChatBtn.addEventListener("click", () => startNewChat());
     els.newChatTopBtn.addEventListener("click", () => startNewChat());
     els.sendBtn.addEventListener("click", sendMessage);
-    els.messageInput.addEventListener("input", autoResize);
+    els.messageInput.addEventListener("input", () => {
+      autoResize();
+      document.body.classList.toggle(
+        "nova-composing",
+        els.messageInput.value.trim().length > 0 && !activeConversation()?.messages.length
+      );
+    });
     els.messageInput.addEventListener("keydown", (event) => {
       if (event.key === "Enter" && !event.shiftKey) {
         event.preventDefault();
