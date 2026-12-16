@@ -1,81 +1,43 @@
-
 (() => {
-  const $ = selector => document.querySelector(selector);
+  "use strict";
 
-  const els = {
-    loginScreen: $("#loginScreen"),
-    loginForm: $("#loginForm"),
-    passwordInput: $("#passwordInput"),
-    loginError: $("#loginError"),
-    sidebar: $("#sidebar"),
-    sidebarScrim: $("#sidebarScrim"),
-    openSidebar: $("#openSidebar"),
-    closeSidebar: $("#closeSidebar"),
-    appShell: $("#appShell"),
-    newChatBtn: $("#newChatBtn"),
-    newChatTopBtn: $("#newChatTopBtn"),
-    conversationList: $("#conversationList"),
-    clearHistoryBtn: $("#clearHistoryBtn"),
-    allChatsBtn: $("#allChatsBtn"),
-    savedChatsBtn: $("#savedChatsBtn"),
-    themeBtn: $("#themeBtn"),
-    helpBtn: $("#helpBtn"),
-    helpDialog: $("#helpDialog"),
-    closeHelp: $("#closeHelp"),
-    logoutBtn: $("#logoutBtn"),
-    connectionStatus: $("#connectionStatus"),
-    welcomeView: $("#welcomeView"),
-    messages: $("#messages"),
-    chatArea: $("#chatArea"),
-    topbarTitle: $("#topbarTitle"),
-    messageInput: $("#messageInput"),
-    sendBtn: $("#sendBtn"),
-    attachBtn: $("#attachBtn"),
-    fileInput: $("#fileInput"),
-    attachmentPreview: $("#attachmentPreview"),
-    webSearchBtn: $("#webSearchBtn"),
-    deepResearchBtn: $("#deepResearchBtn"),
-    imageGenBtn: $("#imageGenBtn"),
-    micBtn: $("#micBtn"),
-    modelSelect: $("#modelSelect"),
-    toast: $("#toast")
-  };
-
-  const WORKER_URL =
-    "https://nova-ai-brain.zaiduu1911.workers.dev/api/chat";
-
+  const $ = (selector) => document.querySelector(selector);
+  const WORKER_URL = "https://nova-ai-brain.zaiduu1911.workers.dev/api/chat";
   const STORAGE_KEY = "nova_conversations_v1";
   const THEME_KEY = "nova_theme_v1";
 
+  const els = {
+    sidebar: $("#sidebar"), sidebarScrim: $("#sidebarScrim"),
+    openSidebar: $("#openSidebar"), closeSidebar: $("#closeSidebar"),
+    newChatBtn: $("#newChatBtn"), newChatTopBtn: $("#newChatTopBtn"),
+    conversationList: $("#conversationList"), clearHistoryBtn: $("#clearHistoryBtn"),
+    allChatsBtn: $("#allChatsBtn"), savedChatsBtn: $("#savedChatsBtn"),
+    themeBtn: $("#themeBtn"), helpBtn: $("#helpBtn"), helpDialog: $("#helpDialog"),
+    closeHelp: $("#closeHelp"), connectionStatus: $("#connectionStatus"),
+    statusDot: $("#statusDot"), welcomeView: $("#welcomeView"),
+    messages: $("#messages"), chatArea: $("#chatArea"), topbarTitle: $("#topbarTitle"),
+    messageInput: $("#messageInput"), sendBtn: $("#sendBtn"),
+    attachBtn: $("#attachBtn"), fileInput: $("#fileInput"),
+    attachmentPreview: $("#attachmentPreview"), webSearchBtn: $("#webSearchBtn"),
+    deepResearchBtn: $("#deepResearchBtn"), imageGenBtn: $("#imageGenBtn"),
+    micBtn: $("#micBtn"), toast: $("#toast")
+  };
+
   let conversations = loadConversations();
   let currentId = null;
-  let pendingFiles = [];
   let sending = false;
   let speechRecognition = null;
   let toastTimer = null;
-
-  const micIcon = `
-    <svg viewBox="0 0 24 24" aria-hidden="true">
-      <rect x="9" y="2.5" width="6" height="12"
-        rx="3" fill="none" stroke="currentColor"
-        stroke-width="1.8"/>
-      <path d="M5.5 11.5a6.5 6.5 0 0 0 13 0
-        M12 18v3.5 M8.5 21.5h7"
-        fill="none" stroke="currentColor"
-        stroke-width="1.8" stroke-linecap="round"/>
-    </svg>`;
+  let pendingFiles = [];
 
   function uid() {
-    return Date.now().toString(36) +
-      Math.random().toString(36).slice(2, 8);
+    return Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
   }
 
   function loadConversations() {
     try {
-      const data = JSON.parse(
-        localStorage.getItem(STORAGE_KEY) || "[]"
-      );
-      return Array.isArray(data) ? data : [];
+      const parsed = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
+      return Array.isArray(parsed) ? parsed : [];
     } catch {
       return [];
     }
@@ -83,86 +45,55 @@
 
   function saveConversations() {
     try {
-      localStorage.setItem(
-        STORAGE_KEY,
-        JSON.stringify(conversations.slice(0, 40))
-      );
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(conversations.slice(0, 40)));
     } catch {
       showToast("Browser storage is full.");
     }
   }
 
   function activeConversation() {
-    return conversations.find(c => c.id === currentId);
+    return conversations.find((conversation) => conversation.id === currentId);
   }
 
   function showToast(message) {
-    if (!els.toast) return;
-
     els.toast.textContent = message;
     els.toast.classList.add("show");
-
     clearTimeout(toastTimer);
-    toastTimer = setTimeout(
-      () => els.toast.classList.remove("show"),
-      2600
-    );
+    toastTimer = setTimeout(() => els.toast.classList.remove("show"), 2600);
   }
 
-  function init() {
-    if (!els.appShell || !els.messages || !els.messageInput) {
-      console.error("NOVA: Required HTML elements are missing.");
-      return;
-    }
+  function applyTheme(theme) {
+    document.body.classList.toggle("light-theme", theme === "light");
+    const tail = els.themeBtn.querySelector(".nav-tail");
+    if (tail) tail.textContent = theme === "light" ? "Light" : "Dark";
+    localStorage.setItem(THEME_KEY, theme);
+  }
 
-    els.loginScreen?.classList.add("hidden");
-    els.appShell.classList.remove("hidden");
+  function closeSidebar() {
+    els.sidebar.classList.remove("open");
+    els.sidebarScrim.classList.remove("show");
+  }
 
-    applyTheme(
-      localStorage.getItem(THEME_KEY) || "dark"
-    );
-
-    if (els.connectionStatus) {
-      els.connectionStatus.textContent = "Cloudflare AI · Connected";
-    }
-
-    if (els.micBtn) {
-      els.micBtn.innerHTML = micIcon;
-      els.micBtn.setAttribute("aria-label", "Voice input");
-    }
-
-    renderConversationList();
-    wireEvents();
-
-    if (conversations.length) {
-      openConversation(conversations[0].id);
-    } else {
-      startNewChat(false);
-    }
+  function openSidebar() {
+    els.sidebar.classList.add("open");
+    els.sidebarScrim.classList.add("show");
   }
 
   function startNewChat(focus = true) {
-    currentId = uid();
-
-    conversations.unshift({
-      id: currentId,
-      title: "New chat",
-      messages: [],
-      starred: false,
-      createdAt: Date.now()
-    });
-
+    const conversation = {
+      id: uid(), title: "New chat", messages: [], starred: false, createdAt: Date.now()
+    };
+    conversations.unshift(conversation);
+    currentId = conversation.id;
     saveConversations();
     renderConversationList();
     renderMessages();
     closeSidebar();
-
     if (focus) els.messageInput.focus();
   }
 
   function openConversation(id) {
-    if (!conversations.some(c => c.id === id)) return;
-
+    if (!conversations.some((conversation) => conversation.id === id)) return;
     currentId = id;
     renderConversationList();
     renderMessages();
@@ -170,15 +101,11 @@
   }
 
   function renderConversationList() {
-    if (!els.conversationList) return;
+    const showingStarred = els.savedChatsBtn.classList.contains("active");
+    const list = showingStarred ? conversations.filter((item) => item.starred) : conversations;
+    els.conversationList.replaceChildren();
 
-    const filtered = els.savedChatsBtn?.classList.contains("active")
-      ? conversations.filter(c => c.starred)
-      : conversations;
-
-    els.conversationList.innerHTML = "";
-
-    if (!filtered.length) {
+    if (!list.length) {
       const empty = document.createElement("div");
       empty.className = "empty-history";
       empty.textContent = "No conversations yet.";
@@ -186,170 +113,100 @@
       return;
     }
 
-    filtered.slice(0, 40).forEach(c => {
+    list.slice(0, 40).forEach((conversation) => {
       const row = document.createElement("div");
-      row.className =
-        "conversation-item" +
-        (c.id === currentId ? " selected" : "");
-
+      row.className = "conversation-item" + (conversation.id === currentId ? " selected" : "");
       const name = document.createElement("span");
       name.className = "conversation-name";
-      name.textContent = c.title;
-
+      name.textContent = conversation.title;
       const star = document.createElement("button");
       star.className = "star-toggle";
-      star.textContent = c.starred ? "★" : "☆";
-      star.setAttribute("aria-label", "Star conversation");
-
-      star.onclick = event => {
+      star.type = "button";
+      star.textContent = conversation.starred ? "★" : "☆";
+      star.setAttribute("aria-label", conversation.starred ? "Unstar chat" : "Star chat");
+      star.addEventListener("click", (event) => {
         event.stopPropagation();
-        c.starred = !c.starred;
+        conversation.starred = !conversation.starred;
         saveConversations();
         renderConversationList();
-      };
-
+      });
       row.append(name, star);
-      row.onclick = () => openConversation(c.id);
+      row.addEventListener("click", () => openConversation(conversation.id));
       els.conversationList.append(row);
     });
   }
 
-  function renderMessages() {
-    const c = activeConversation();
-    if (!c) return;
-
-    els.topbarTitle.textContent = c.title;
-
-    const hasMessages = c.messages.length > 0;
-
-    els.welcomeView.classList.toggle("hidden", hasMessages);
-    els.messages.classList.toggle("hidden", !hasMessages);
-    els.messages.innerHTML = "";
-
-    c.messages.forEach(message => {
-      appendMessage(message, false);
-    });
-
-    scrollToBottom();
+  function titleFrom(text) {
+    const clean = (text || "New chat").replace(/\s+/g, " ").trim();
+    return clean.length > 34 ? clean.slice(0, 34) + "…" : clean;
   }
 
-  function renderMarkdown(element, raw) {
-    if (window.marked && window.DOMPurify) {
-      const html = window.marked.parse(raw, {
-        breaks: true,
-        gfm: true
-      });
-
-      element.innerHTML = window.DOMPurify.sanitize(html);
-    } else {
-      element.textContent = raw;
-    }
-  }
-
-  function appendMessage(message, scroll = true) {
+  function renderMessage(message, streaming = false) {
     const wrapper = document.createElement("article");
-    wrapper.className = `message ${message.role}`;
-
+    wrapper.className = "message " + message.role;
     const avatar = document.createElement("div");
     avatar.className = "message-avatar";
-    avatar.textContent =
-      message.role === "assistant" ? "N" : "Y";
+    avatar.textContent = message.role === "assistant" ? "N" : "Y";
 
     const body = document.createElement("div");
     body.className = "message-body";
-
     const meta = document.createElement("div");
     meta.className = "message-meta";
-
     const who = document.createElement("strong");
-    who.textContent =
-      message.role === "assistant" ? "NOVA" : "You";
-
+    who.textContent = message.role === "assistant" ? "NOVA" : "You";
     const time = document.createElement("span");
     time.textContent = message.time || "";
-
     meta.append(who, time);
 
     const content = document.createElement("div");
-    content.className = "message-content";
-
-    if (message.role === "assistant") {
-      renderMarkdown(content, message.text || "");
+    content.className = "message-content" + (streaming ? " streaming" : "");
+    if (message.role === "assistant" && window.marked && window.DOMPurify) {
+      content.innerHTML = window.DOMPurify.sanitize(
+        window.marked.parse(message.text || "", { breaks: true, gfm: true })
+      );
     } else {
-      content.textContent = message.text || "(File attached)";
+      content.textContent = message.text || "";
     }
-
     body.append(meta, content);
 
-    if (message.role === "assistant") {
+    if (message.role === "assistant" && !streaming) {
       const actions = document.createElement("div");
       actions.className = "message-actions";
-
       const copy = document.createElement("button");
+      copy.type = "button";
       copy.textContent = "Copy";
-      copy.onclick = async () => {
+      copy.addEventListener("click", async () => {
         try {
           await navigator.clipboard.writeText(message.text || "");
           showToast("Copied!");
         } catch {
-          showToast("Could not copy text.");
+          showToast("Copy is unavailable in this browser.");
         }
-      };
-
+      });
       const speak = document.createElement("button");
+      speak.type = "button";
       speak.textContent = "Read aloud";
-      speak.onclick = () => speakText(message.text || "");
-
+      speak.addEventListener("click", () => speakText(message.text || ""));
       actions.append(copy, speak);
       body.append(actions);
     }
 
     wrapper.append(avatar, body);
     els.messages.append(wrapper);
-
-    if (scroll) scrollToBottom();
-
+    scrollToBottom();
     return { wrapper, content };
   }
 
-  function addTyping() {
-    removeTyping();
-
-    const div = document.createElement("article");
-    div.className = "message assistant";
-    div.id = "typingMessage";
-
-    const avatar = document.createElement("div");
-    avatar.className = "message-avatar";
-    avatar.textContent = "N";
-
-    const body = document.createElement("div");
-    body.className = "message-body";
-
-    const meta = document.createElement("div");
-    meta.className = "message-meta";
-
-    const name = document.createElement("strong");
-    name.textContent = "NOVA";
-
-    const status = document.createElement("span");
-    status.textContent = "Thinking…";
-    status.id = "thinkingStatus";
-
-    const dots = document.createElement("div");
-    dots.className = "typing-dots";
-    dots.innerHTML = "<i></i><i></i><i></i>";
-
-    meta.append(name, status);
-    body.append(meta, dots);
-    div.append(avatar, body);
-
-    els.messages.append(div);
+  function renderMessages() {
+    const conversation = activeConversation();
+    if (!conversation) return;
+    els.topbarTitle.textContent = conversation.title;
+    const hasMessages = conversation.messages.length > 0;
+    els.welcomeView.classList.toggle("hidden", hasMessages);
+    els.messages.classList.toggle("hidden", !hasMessages);
+    els.messages.replaceChildren();
+    conversation.messages.forEach((message) => renderMessage(message));
     scrollToBottom();
-  }
-
-  function removeTyping() {
-    $("#typingMessage")?.remove();
   }
 
   function scrollToBottom() {
@@ -358,210 +215,193 @@
     });
   }
 
-  function titleFrom(text) {
-    const clean = (text || "New chat")
-      .replace(/\s+/g, " ")
-      .trim();
-
-    return clean.length > 34
-      ? clean.slice(0, 34) + "…"
-      : clean;
+  function autoResize() {
+    els.messageInput.style.height = "auto";
+    els.messageInput.style.height = Math.min(els.messageInput.scrollHeight, 180) + "px";
   }
 
-  function timeNow() {
-    return new Date().toLocaleTimeString([], {
-      hour: "2-digit",
-      minute: "2-digit"
-    });
+  function addThinking() {
+    const node = document.createElement("article");
+    node.className = "message assistant";
+    node.id = "typingMessage";
+    node.innerHTML = '<div class="message-avatar">N</div><div class="message-body"><div class="message-meta"><strong>NOVA</strong><span>Thinking…</span></div><div class="typing-dots"><i></i><i></i><i></i></div></div>';
+    els.messages.append(node);
+    scrollToBottom();
   }
 
-  async function streamReply(conversation) {
-    const history = conversation.messages
-      .filter(m =>
-        ["user", "assistant"].includes(m.role) &&
-        typeof m.text === "string"
-      )
-      .slice(-16)
-      .map(m => ({
-        role: m.role,
-        content: m.text
-      }));
+  function removeThinking() {
+    $("#typingMessage")?.remove();
+  }
 
+  async function streamReply(message, history, onText) {
     const response = await fetch(WORKER_URL, {
       method: "POST",
-      headers: {
-        "Content-Type": "application/json"
-      },
-      body: JSON.stringify({
-        messages: history
-      })
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ message, history })
     });
 
     if (!response.ok) {
-      let message = "AI request failed.";
-
+      let detail = "AI request failed (" + response.status + ").";
       try {
         const data = await response.json();
-        message = data.error || data.message || message;
+        detail = data.error || detail;
       } catch {}
-
-      throw new Error(message);
+      throw new Error(detail);
     }
 
-    if (!response.body) {
-      throw new Error("Your browser does not support streamed replies.");
-    }
-
+    if (!response.body) throw new Error("Streaming is not supported by this browser.");
     const reader = response.body.getReader();
     const decoder = new TextDecoder();
-
+    let buffer = "";
     let fullText = "";
-    let messageElements = null;
 
     while (true) {
       const { value, done } = await reader.read();
-
       if (done) break;
+      buffer += decoder.decode(value, { stream: true });
+      const events = buffer.split(/\r?\n\r?\n/);
+      buffer = events.pop() || "";
 
-      const chunk = decoder.decode(value, { stream: true });
-      if (!chunk) continue;
-
-      if (!messageElements) {
-        removeTyping();
-
-        const assistantMessage = {
-          role: "assistant",
-          text: "",
-          time: timeNow()
-        };
-
-        conversation.messages.push(assistantMessage);
-        messageElements = appendMessage(assistantMessage, false);
-        messageElements.content.classList.add("streaming");
+      for (const eventBlock of events) {
+        const dataLines = eventBlock.split(/\r?\n/)
+          .filter((line) => line.startsWith("data:"))
+          .map((line) => line.slice(5).trim());
+        for (const dataLine of dataLines) {
+          if (!dataLine || dataLine === "[DONE]") continue;
+          let payload;
+          try { payload = JSON.parse(dataLine); } catch { continue; }
+          const piece =
+            payload?.choices?.[0]?.delta?.content ??
+            payload?.response ??
+            payload?.result?.response ??
+            "";
+          if (typeof piece === "string" && piece) {
+            fullText += piece;
+            onText(fullText);
+          }
+          if (payload?.error) throw new Error(payload.error);
+        }
       }
-
-      fullText += chunk;
-
-      // Show each incoming piece immediately.
-      messageElements.content.textContent = fullText;
-      scrollToBottom();
     }
 
-    fullText += decoder.decode();
-
-    if (!messageElements) {
-      throw new Error("The AI returned an empty reply. Please try again.");
+    if (buffer.trim()) {
+      const match = buffer.match(/^data:\s*(.+)$/m);
+      if (match && match[1] !== "[DONE]") {
+        try {
+          const payload = JSON.parse(match[1]);
+          const piece = payload?.choices?.[0]?.delta?.content ?? payload?.response ?? "";
+          if (typeof piece === "string" && piece) {
+            fullText += piece;
+            onText(fullText);
+          }
+        } catch {}
+      }
     }
 
-    if (!fullText.trim()) {
-      throw new Error("The AI returned an empty reply. Please try again.");
-    }
-
-    const assistantMessage =
-      conversation.messages[conversation.messages.length - 1];
-
-    assistantMessage.text = fullText;
-
-    messageElements.content.classList.remove("streaming");
-    renderMarkdown(messageElements.content, fullText);
-
-    saveConversations();
-    renderConversationList();
+    if (!fullText.trim()) throw new Error("The model returned an empty response.");
+    return fullText;
   }
 
   async function sendMessage() {
     if (sending) return;
-
     const text = els.messageInput.value.trim();
-
-    if (!text && !pendingFiles.length) return;
-
-    if (pendingFiles.length) {
-      showToast("File analysis is not connected yet. Remove attachments to chat.");
+    if (!text) {
+      if (pendingFiles.length) showToast("File analysis is not connected yet. Send a text message instead.");
       return;
     }
 
-    let conversation = activeConversation();
-
-    if (!conversation) {
-      startNewChat(false);
-      conversation = activeConversation();
-    }
-
+    if (!activeConversation()) startNewChat(false);
+    const conversation = activeConversation();
     sending = true;
     els.sendBtn.disabled = true;
+    els.micBtn.disabled = true;
 
     const userMessage = {
-      role: "user",
-      text,
-      time: timeNow()
+      role: "user", text,
+      time: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })
     };
-
     conversation.messages.push(userMessage);
-
-    if (conversation.title === "New chat") {
-      conversation.title = titleFrom(text);
-    }
-
+    if (conversation.title === "New chat") conversation.title = titleFrom(text);
     els.messageInput.value = "";
     autoResize();
-
+    pendingFiles = [];
+    renderAttachmentPreview();
     els.welcomeView.classList.add("hidden");
     els.messages.classList.remove("hidden");
-
-    appendMessage(userMessage);
+    renderMessage(userMessage);
     renderConversationList();
-    saveConversations();
-    addTyping();
+    addThinking();
+
+    const history = conversation.messages.slice(-12, -1).map((item) => ({
+      role: item.role,
+      content: item.text
+    }));
 
     try {
-      await streamReply(conversation);
-    } catch (error) {
-      removeTyping();
+      removeThinking();
+      const assistantMessage = {
+        role: "assistant", text: "",
+        time: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })
+      };
+      conversation.messages.push(assistantMessage);
+      const rendered = renderMessage(assistantMessage, true);
 
+      const answer = await streamReply(text, history, (partial) => {
+        assistantMessage.text = partial;
+        if (window.marked && window.DOMPurify) {
+          rendered.content.innerHTML = window.DOMPurify.sanitize(
+            window.marked.parse(partial, { breaks: true, gfm: true })
+          );
+        } else {
+          rendered.content.textContent = partial;
+        }
+        scrollToBottom();
+      });
+
+      assistantMessage.text = answer;
+      rendered.wrapper.remove();
+      renderMessage(assistantMessage);
+      saveConversations();
+      renderConversationList();
+    } catch (error) {
+      removeThinking();
+      const last = conversation.messages[conversation.messages.length - 1];
+      if (last && last.role === "assistant" && !last.text) conversation.messages.pop();
       const errorMessage = {
         role: "assistant",
-        text: "NOVA error: " + (error.message || "Something went wrong."),
-        time: timeNow()
+        text: "I couldn't complete that request: " + error.message,
+        time: ""
       };
-
       conversation.messages.push(errorMessage);
-      appendMessage(errorMessage);
+      renderMessage(errorMessage);
       saveConversations();
     } finally {
-      removeTyping();
+      removeThinking();
       sending = false;
       els.sendBtn.disabled = false;
+      els.micBtn.disabled = false;
       els.messageInput.focus();
     }
   }
 
-  function autoResize() {
-    els.messageInput.style.height = "auto";
-    els.messageInput.style.height =
-      Math.min(els.messageInput.scrollHeight, 180) + "px";
-  }
-
-  function applyTheme(theme) {
-    document.body.classList.toggle(
-      "light-theme",
-      theme === "light"
-    );
-
-    const tail = els.themeBtn?.querySelector(".nav-tail");
-    if (tail) tail.textContent = theme === "light" ? "Light" : "Dark";
-
-    localStorage.setItem(THEME_KEY, theme);
-  }
-
-  function closeSidebar() {
-    els.sidebar?.classList.remove("open");
-    els.sidebarScrim?.classList.remove("show");
-  }
-
-  function showSidebar() {
-    els.sidebar?.classList.add("open");
-    els.sidebarScrim?.classList.add("show");
+  function renderAttachmentPreview() {
+    els.attachmentPreview.replaceChildren();
+    pendingFiles.forEach((file, index) => {
+      const chip = document.createElement("div");
+      chip.className = "attachment-chip";
+      chip.append(document.createTextNode(file.name));
+      const remove = document.createElement("button");
+      remove.type = "button";
+      remove.textContent = "×";
+      remove.setAttribute("aria-label", "Remove " + file.name);
+      remove.addEventListener("click", () => {
+        pendingFiles.splice(index, 1);
+        renderAttachmentPreview();
+      });
+      chip.append(remove);
+      els.attachmentPreview.append(chip);
+    });
+    els.attachmentPreview.classList.toggle("hidden", pendingFiles.length === 0);
   }
 
   function speakText(text) {
@@ -569,217 +409,137 @@
       showToast("Read aloud is not supported.");
       return;
     }
-
-    speechSynthesis.cancel();
-
-    const utterance = new SpeechSynthesisUtterance(
-      text.slice(0, 12000)
-    );
-
-    speechSynthesis.speak(utterance);
-  }
-
-  function renderAttachmentPreview() {
-    els.attachmentPreview.innerHTML = "";
-    els.attachmentPreview.classList.add("hidden");
-    pendingFiles = [];
-  }
-
-  function readFiles(files) {
-    pendingFiles = Array.from(files || []).slice(0, 4);
-
-    if (files.length > 4) {
-      showToast("Maximum 4 files allowed.");
-    }
-
-    els.attachmentPreview.innerHTML = "";
-
-    pendingFiles.forEach((file, index) => {
-      const chip = document.createElement("div");
-      chip.className = "attachment-chip";
-      chip.textContent = file.name;
-
-      const remove = document.createElement("button");
-      remove.textContent = "×";
-      remove.setAttribute("aria-label", "Remove attachment");
-
-      remove.onclick = () => {
-        pendingFiles.splice(index, 1);
-        renderAttachmentPreview();
-        if (pendingFiles.length) {
-          readFiles(pendingFiles);
-        }
-      };
-
-      chip.append(remove);
-      els.attachmentPreview.append(chip);
-    });
-
-    els.attachmentPreview.classList.toggle(
-      "hidden",
-      pendingFiles.length === 0
-    );
+    window.speechSynthesis.cancel();
+    window.speechSynthesis.speak(new SpeechSynthesisUtterance(text.slice(0, 12000)));
   }
 
   function toggleVoiceInput() {
-    const Recognition =
-      window.SpeechRecognition ||
-      window.webkitSpeechRecognition;
-
+    const Recognition = window.SpeechRecognition || window.webkitSpeechRecognition;
     if (!Recognition) {
       showToast("Voice input is not supported in this browser.");
       return;
     }
-
     if (speechRecognition) {
       speechRecognition.stop();
       return;
     }
-
-    const recognition = new Recognition();
-    speechRecognition = recognition;
-
-    recognition.lang = navigator.language || "en-IN";
-    recognition.interimResults = true;
-    recognition.continuous = false;
-
+    speechRecognition = new Recognition();
+    speechRecognition.lang = navigator.language || "en-IN";
+    speechRecognition.interimResults = true;
+    speechRecognition.continuous = false;
     els.micBtn.classList.add("listening");
-    els.micBtn.setAttribute("aria-label", "Stop voice input");
-
-    recognition.onresult = event => {
-      let text = "";
-
+    speechRecognition.onresult = (event) => {
+      let transcript = "";
       for (let i = 0; i < event.results.length; i++) {
-        text += event.results[i][0].transcript;
+        transcript += event.results[i][0].transcript;
       }
-
-      els.messageInput.value = text;
+      els.messageInput.value = transcript;
       autoResize();
     };
-
-    recognition.onerror = event => {
-      if (event.error !== "no-speech") {
-        showToast("Microphone error: " + event.error);
-      }
-    };
-
-    recognition.onend = () => {
-      if (speechRecognition === recognition) {
-        speechRecognition = null;
-      }
-
-      els.micBtn.classList.remove("listening");
-      els.micBtn.setAttribute("aria-label", "Voice input");
-    };
-
-    try {
-      recognition.start();
-    } catch {
+    speechRecognition.onerror = () => showToast("Microphone input stopped.");
+    speechRecognition.onend = () => {
       speechRecognition = null;
       els.micBtn.classList.remove("listening");
-      showToast("Could not start microphone.");
+    };
+    try { speechRecognition.start(); }
+    catch {
+      speechRecognition = null;
+      els.micBtn.classList.remove("listening");
+      showToast("Could not start the microphone.");
     }
   }
 
-  function showLogin() {
-    // Workspace login is not configured in this version.
-    showToast("Workspace locking is not configured.");
+  async function checkConnection() {
+    try {
+      const response = await fetch(WORKER_URL.replace(/\/api\/chat$/, "/"), { method: "GET" });
+      const data = await response.json();
+      if (!response.ok || data.status !== "online" || !data.aiBinding) throw new Error();
+      els.connectionStatus.textContent = "Cloud AI · Connected";
+      els.statusDot.classList.add("online");
+    } catch {
+      els.connectionStatus.textContent = "AI connection needs checking";
+      els.statusDot.classList.remove("online");
+    }
   }
 
   function wireEvents() {
-    els.newChatBtn.onclick = () => startNewChat();
-    els.newChatTopBtn.onclick = () => startNewChat();
-    els.sendBtn.onclick = sendMessage;
-
-    els.messageInput.oninput = autoResize;
-
-    els.messageInput.onkeydown = event => {
+    els.newChatBtn.addEventListener("click", () => startNewChat());
+    els.newChatTopBtn.addEventListener("click", () => startNewChat());
+    els.sendBtn.addEventListener("click", sendMessage);
+    els.messageInput.addEventListener("input", autoResize);
+    els.messageInput.addEventListener("keydown", (event) => {
       if (event.key === "Enter" && !event.shiftKey) {
         event.preventDefault();
         sendMessage();
       }
-    };
+    });
+    els.openSidebar.addEventListener("click", openSidebar);
+    els.closeSidebar.addEventListener("click", closeSidebar);
+    els.sidebarScrim.addEventListener("click", closeSidebar);
 
-    els.openSidebar.onclick = showSidebar;
-    els.closeSidebar.onclick = closeSidebar;
-    els.sidebarScrim.onclick = closeSidebar;
-
-    els.clearHistoryBtn.onclick = () => {
+    els.clearHistoryBtn.addEventListener("click", () => {
       if (!confirm("Clear all saved conversations?")) return;
-
       conversations = [];
       currentId = null;
       saveConversations();
       startNewChat(false);
-    };
-
-    els.allChatsBtn.onclick = () => {
+    });
+    els.allChatsBtn.addEventListener("click", () => {
       els.allChatsBtn.classList.add("active");
       els.savedChatsBtn.classList.remove("active");
       renderConversationList();
-    };
-
-    els.savedChatsBtn.onclick = () => {
+    });
+    els.savedChatsBtn.addEventListener("click", () => {
       els.savedChatsBtn.classList.add("active");
       els.allChatsBtn.classList.remove("active");
       renderConversationList();
-    };
-
-    els.themeBtn.onclick = () => {
-      applyTheme(
-        document.body.classList.contains("light-theme")
-          ? "dark"
-          : "light"
-      );
-    };
-
-    els.helpBtn.onclick = () => els.helpDialog.showModal();
-    els.closeHelp.onclick = () => els.helpDialog.close();
-
-    els.attachBtn.onclick = () => els.fileInput.click();
-
-    els.fileInput.onchange = event => {
-      readFiles(event.target.files);
+    });
+    els.themeBtn.addEventListener("click", () => {
+      applyTheme(document.body.classList.contains("light-theme") ? "dark" : "light");
+    });
+    els.helpBtn.addEventListener("click", () => els.helpDialog.showModal());
+    els.closeHelp.addEventListener("click", () => els.helpDialog.close());
+    els.attachBtn.addEventListener("click", () => els.fileInput.click());
+    els.fileInput.addEventListener("change", (event) => {
+      pendingFiles = Array.from(event.target.files || []).slice(0, 4);
+      renderAttachmentPreview();
+      if (pendingFiles.length) showToast("Files can be previewed, but file analysis is not connected yet.");
       event.target.value = "";
-    };
+    });
+    els.micBtn.addEventListener("click", toggleVoiceInput);
 
-    els.micBtn.onclick = toggleVoiceInput;
-
-    document.querySelectorAll(".suggestion-card").forEach(card => {
-      card.onclick = () => {
+    document.querySelectorAll(".suggestion-card").forEach((card) => {
+      card.addEventListener("click", () => {
         els.messageInput.value = card.dataset.prompt || "";
         autoResize();
         els.messageInput.focus();
-      };
+      });
     });
 
-    [els.webSearchBtn, els.deepResearchBtn, els.imageGenBtn]
-      .forEach(button => {
-        button.onclick = () => {
-          showToast("This feature is not connected yet.");
-        };
-      });
+    [els.webSearchBtn, els.deepResearchBtn, els.imageGenBtn].forEach((button) => {
+      button.addEventListener("click", () => showToast("This feature is not connected yet."));
+    });
 
-    if (els.loginForm) {
-      els.loginForm.onsubmit = event => {
-        event.preventDefault();
-        showToast("Workspace login is not configured.");
-      };
-    }
-
-    els.logoutBtn.onclick = showLogin;
-
-    document.addEventListener("keydown", event => {
-      if (
-        (event.ctrlKey || event.metaKey) &&
-        event.key.toLowerCase() === "k"
-      ) {
+    document.addEventListener("keydown", (event) => {
+      if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === "k") {
         event.preventDefault();
         startNewChat();
       }
-
       if (event.key === "Escape") closeSidebar();
     });
+  }
+
+  function init() {
+    applyTheme(localStorage.getItem(THEME_KEY) || "dark");
+    wireEvents();
+    if (conversations.length) {
+      currentId = conversations[0].id;
+      renderConversationList();
+      renderMessages();
+    } else {
+      startNewChat(false);
+    }
+    checkConnection();
   }
 
   init();
