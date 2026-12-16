@@ -15,30 +15,13 @@
   <script src="./app.js" defer></script>
 </head>
 <body>
-  <div id="loginScreen" class="login-screen hidden">
-    <div class="login-card">
-      <div class="brand-mark large">N</div>
-      <div class="eyebrow">YOUR PERSONAL AI SPACE</div>
-      <h1>Welcome back.</h1>
-      <p>This NOVA workspace is protected. Enter your passphrase to continue.</p>
-      <form id="loginForm">
-        <input id="passwordInput" type="password" placeholder="Workspace passphrase" autocomplete="current-password" required>
-        <button class="primary-btn full" type="submit">Unlock NOVA <span>↗</span></button>
-      </form>
-      <p id="loginError" class="form-error" aria-live="polite"></p>
-    </div>
-  </div>
-
   <div id="appShell" class="app-shell">
     <aside class="sidebar" id="sidebar">
       <div class="sidebar-top">
-        <a class="brand" href="#" aria-label="NOVA home">
-          <span class="brand-mark">N</span>
-          <span class="brand-name">nova<span class="brand-dot">.</span></span>
-        </a>
+        <a class="brand" href="#" aria-label="NOVA home"><span class="brand-mark">N</span><span class="brand-name">nova<span class="brand-dot">.</span></span></a>
         <button id="closeSidebar" class="icon-btn mobile-only" aria-label="Close menu">×</button>
       </div>
-      <button id="newChatBtn" class="new-chat-btn"><span class="plus">＋</span> New chat <kbd>⌘ K</kbd></button>
+      <button id="newChatBtn" class="new-chat-btn"><span class="plus">＋</span> New chat <kbd>Ctrl K</kbd></button>
       <div class="side-label">WORKSPACE</div>
       <nav class="side-nav">
         <button class="nav-item active" id="allChatsBtn"><span class="nav-icon">◷</span> All chats</button>
@@ -47,36 +30,18 @@
       <div class="history-heading"><span>RECENTS</span><button id="clearHistoryBtn" class="text-btn">Clear</button></div>
       <div id="conversationList" class="conversation-list"></div>
       <div class="sidebar-bottom">
-        <div class="plan-card">
-          <div class="plan-icon">✳</div>
-          <div><strong>Your AI workspace</strong><span>Website preview</span></div>
-        </div>
+        <div class="plan-card"><div class="plan-icon">✳</div><div><strong>Your AI workspace</strong><span>Cloud AI connected</span></div></div>
         <button id="themeBtn" class="nav-item"><span class="nav-icon">◐</span> Appearance <span class="nav-tail">Dark</span></button>
         <button id="helpBtn" class="nav-item"><span class="nav-icon">?</span> Help & setup</button>
-        <button id="logoutBtn" class="nav-item hidden"><span class="nav-icon">↪</span> Lock workspace</button>
-        <div class="user-row"><div class="avatar">N</div><div class="user-info"><strong>Personal workspace</strong><span id="connectionStatus">Checking connection…</span></div><span class="status-dot"></span></div>
+        <div class="user-row"><div class="avatar">N</div><div class="user-info"><strong>Personal workspace</strong><span id="connectionStatus">Connecting…</span></div><span class="status-dot" id="statusDot"></span></div>
       </div>
     </aside>
     <div id="sidebarScrim" class="sidebar-scrim"></div>
-
     <main class="main-panel">
       <header class="topbar">
-        <div class="topbar-left">
-          <button id="openSidebar" class="icon-btn mobile-only" aria-label="Open menu">☰</button>
-          <div class="breadcrumb">Workspace <span>/</span> <strong id="topbarTitle">New chat</strong></div>
-        </div>
-        <div class="topbar-right">
-          <div class="model-control">
-            <span class="model-indicator"></span>
-            <select id="modelSelect" aria-label="AI model">
-              <option value="preview">NOVA · Preview</option>
-            </select>
-            <span class="chevron">⌄</span>
-          </div>
-          <button id="newChatTopBtn" class="top-new-btn">＋ <span>New chat</span></button>
-        </div>
+        <div class="topbar-left"><button id="openSidebar" class="icon-btn mobile-only" aria-label="Open menu">☰</button><div class="breadcrumb">Workspace <span>/</span> <strong id="topbarTitle">New chat</strong></div></div>
+        <div class="topbar-right"><div class="model-control"><span class="model-indicator"></span><select id="modelSelect" aria-label="AI model"><option value="gemma">NOVA AI</option></select><span class="chevron">⌄</span></div><button id="newChatTopBtn" class="top-new-btn">＋ <span>New chat</span></button></div>
       </header>
-
       <section class="chat-area" id="chatArea">
         <div id="welcomeView" class="welcome-view">
           <div class="welcome-orb"><div class="orb-core">N</div><span class="orb-ring ring-one"></span><span class="orb-ring ring-two"></span><span class="orb-spark spark-a">✦</span><span class="orb-spark spark-b">✧</span></div>
@@ -85,47 +50,45 @@
           <p class="welcome-copy">A little help, a big brainstorm, or a deep dive.<br>What are we figuring out today?</p>
           <div class="suggestion-grid">
             <button class="suggestion-card" data-prompt="Explain a difficult topic to me in simple language, with an example."><span class="suggestion-icon violet">✳</span><span><strong>Learn something</strong><small>Break down a tricky topic</small></span><b>↗</b></button>
-            <button class="suggestion-card" data-prompt="Help me research a topic using reliable, recent sources. Show me the key findings and citations."><span class="suggestion-icon blue">⌕</span><span><strong>Research a topic</strong><small>Find facts and fresh insights</small></span><b>↗</b></button>
+            <button class="suggestion-card" data-prompt="Help me research a topic and explain the key findings."><span class="suggestion-icon blue">⌕</span><span><strong>Explore an idea</strong><small>Understand something new</small></span><b>↗</b></button>
             <button class="suggestion-card" data-prompt="Help me plan a creative project from idea to finished result."><span class="suggestion-icon pink">✧</span><span><strong>Create something</strong><small>Turn an idea into a plan</small></span><b>↗</b></button>
             <button class="suggestion-card" data-prompt="Help me understand and improve this code. Explain each important change."><span class="suggestion-icon amber">⌘</span><span><strong>Build with code</strong><small>Debug, build, and explore</small></span><b>↗</b></button>
           </div>
         </div>
         <div id="messages" class="messages hidden" aria-live="polite"></div>
       </section>
-
       <footer class="composer-wrap">
         <div id="attachmentPreview" class="attachment-preview hidden"></div>
-        <div class="composer-box" id="composerBox">
+        <div class="composer-box">
           <textarea id="messageInput" rows="1" placeholder="Message NOVA…" aria-label="Message NOVA"></textarea>
           <div class="composer-bottom">
             <div class="composer-tools">
-              <input id="fileInput" type="file" class="hidden" multiple accept=".pdf,.doc,.docx,.rtf,.odt,.ppt,.pptx,.xls,.xlsx,.csv,.tsv,.txt,.md,.json,.html,.xml,.js,.py,.java,.css,.sql,.png,.jpg,.jpeg,.webp,.gif">
+              <input id="fileInput" type="file" class="hidden" multiple>
               <button id="attachBtn" class="tool-btn" title="Attach file"><span>＋</span><label>Attach</label></button>
-              <button id="webSearchBtn" class="tool-btn toggle-tool" aria-pressed="false" title="Let NOVA search the web"><span>⌕</span><label>Web search</label></button>
-              <button id="deepResearchBtn" class="tool-btn toggle-tool" aria-pressed="false" title="Use advanced reasoning and web research"><span>✧</span><label>Deep research</label></button>
-              <button id="imageGenBtn" class="tool-btn toggle-tool" aria-pressed="false" title="Generate or edit an image"><span>▧</span><label>Images</label></button>
+              <button id="webSearchBtn" class="tool-btn" title="Web search is not connected"><span>⌕</span><label>Web search</label></button>
+              <button id="deepResearchBtn" class="tool-btn" title="Deep research is not connected"><span>✧</span><label>Deep research</label></button>
+              <button id="imageGenBtn" class="tool-btn" title="Image generation is not connected"><span>▧</span><label>Images</label></button>
             </div>
             <div class="composer-actions">
-              <button id="micBtn" class="round-tool" title="Voice input" aria-label="Voice input">♩</button>
+              <button id="micBtn" class="round-tool" title="Voice input" aria-label="Voice input">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="2.5" width="6" height="12" rx="3"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3.5M9 21.5h6"/></svg>
+              </button>
               <button id="sendBtn" class="send-btn" title="Send message" aria-label="Send message"><span>↑</span></button>
             </div>
           </div>
         </div>
-        <div class="composer-note">NOVA website preview. AI replies, web search, image generation and file analysis are not connected yet.</div>
+        <div class="composer-note">NOVA AI · Live streaming responses</div>
       </footer>
     </main>
   </div>
-
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
   <dialog id="helpDialog" class="help-dialog">
     <div class="dialog-head"><div><div class="eyebrow">QUICK GUIDE</div><h2>Make NOVA yours.</h2></div><button id="closeHelp" class="icon-btn" aria-label="Close">×</button></div>
     <div class="help-content">
       <div class="help-row"><span>01</span><div><strong>Chat naturally</strong><p>Ask questions, brainstorm, write, learn, plan, or work through code. Each chat keeps its context.</p></div></div>
-      <div class="help-row"><span>02</span><div><strong>Use the tools</strong><p>Web search finds current information. Deep research uses the advanced model and web search. Images can create or edit visuals.</p></div></div>
-      <div class="help-row"><span>03</span><div><strong>Share a file</strong><p>Attach PDF, Word, PowerPoint, Excel, CSV, text, code, or image files. Keep each file under 7 MB.</p></div></div>
-      <div class="help-row"><span>04</span><div><strong>Talk instead of typing</strong><p>Use the microphone for browser speech recognition and the speaker button on replies to read them aloud. Voice support depends on your browser.</p></div></div>
-      <div class="notice-box"><strong>Good to know</strong><p>This app uses the OpenAI API, which is separate from a ChatGPT subscription and may incur usage charges. Ask a parent or guardian to help with account setup and billing. Never put your API key in the website code or share it with anyone.</p></div>
-      <div class="help-links"><a href="https://platform.openai.com/docs" target="_blank" rel="noreferrer">API documentation ↗</a><a href="https://platform.openai.com/settings/organization/limits" target="_blank" rel="noreferrer">Usage limits ↗</a></div>
+      <div class="help-row"><span>02</span><div><strong>Live responses</strong><p>NOVA displays the answer as the AI sends it.</p></div></div>
+      <div class="help-row"><span>03</span><div><strong>Voice input</strong><p>Use the microphone for browser speech recognition. Availability depends on your browser.</p></div></div>
+      <div class="notice-box"><strong>Feature status</strong><p>Web search, image generation and file analysis are not connected in this version. Workers AI usage is subject to Cloudflare's current plan and usage limits.</p></div>
     </div>
   </dialog>
 </body>
