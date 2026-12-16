@@ -207,3 +207,47 @@ html, body {
     display: none;
   }
 }
+
+
+/* NOVA compose state: hide welcome suggestions and show a compact top brand */
+body.nova-composing .welcome-view {
+  display: none !important;
+}
+
+body.nova-composing .topbar-left::after {
+  content: "NOVA";
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-left: 12px;
+  color: var(--text);
+  font: 700 17px var(--display);
+  letter-spacing: -0.7px;
+}
+
+body.nova-composing .topbar-left::before {
+  content: "N";
+  display: inline-grid;
+  place-items: center;
+  width: 27px;
+  height: 27px;
+  margin-left: 2px;
+  border-radius: 9px;
+  background: linear-gradient(145deg, #b9a4ff, #7665e8);
+  color: #171329;
+  font: 700 16px var(--display);
+  box-shadow: 0 3px 12px #8970f740;
+}
+
+@media (max-width: 760px) {
+  body.nova-composing .topbar-left::after {
+    font-size: 15px;
+    margin-left: 8px;
+  }
+
+  body.nova-composing .topbar-left::before {
+    width: 25px;
+    height: 25px;
+    font-size: 15px;
+  }
+}
