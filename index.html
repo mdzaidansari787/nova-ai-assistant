@@ -1,95 +1,284 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#10131c">
-  <meta name="description" content="NOVA — your personal AI workspace.">
-  <title>NOVA — AI Assistant</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="./styles.css">
-  <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js" defer></script>
-  <script src="https://cdn.jsdelivr.net/npm/dompurify@3.2.6/dist/purify.min.js" defer></script>
-  <script src="./app.js" defer></script>
+  <meta charset="UTF-8">
+
+  <meta name="viewport"
+    content="width=device-width, initial-scale=1.0,
+    viewport-fit=cover">
+
+  <meta name="theme-color" content="#E9E8E3">
+
+  <title>OMNIX AI</title>
+
+  <link rel="stylesheet" href="styles.css">
 </head>
+
 <body>
-  <div id="appShell" class="app-shell">
-    <aside class="sidebar" id="sidebar">
-      <div class="sidebar-top">
-        <a class="brand" href="#" aria-label="NOVA home"><span class="brand-mark">N</span><span class="brand-name">nova<span class="brand-dot">.</span></span></a>
-        <button id="closeSidebar" class="icon-btn mobile-only" aria-label="Close menu">×</button>
+
+  <!-- SVG ICON LIBRARY -->
+  <svg xmlns="http://www.w3.org/2000/svg"
+    class="svg-library" aria-hidden="true">
+
+    <symbol id="omnix-logo" viewBox="0 0 100 100">
+      <path
+        d="M50 2
+           C56 31 69 44 98 50
+           C69 56 56 69 50 98
+           C44 69 31 56 2 50
+           C31 44 44 31 50 2Z"
+        fill="currentColor"/>
+    </symbol>
+
+    <symbol id="icon-menu" viewBox="0 0 24 24">
+      <path d="M3 6h18M3 12h18M3 18h18"/>
+    </symbol>
+
+    <symbol id="icon-plus" viewBox="0 0 24 24">
+      <path d="M12 5v14M5 12h14"/>
+    </symbol>
+
+    <symbol id="icon-send" viewBox="0 0 24 24">
+      <path d="M12 20V4M5 11l7-7 7 7"/>
+    </symbol>
+
+    <symbol id="icon-mic" viewBox="0 0 24 24">
+      <rect x="9" y="2" width="6" height="13" rx="3"/>
+      <path d="M5 10v2a7 7 0 0 0 14 0v-2M12 19v3"/>
+    </symbol>
+
+    <symbol id="icon-chat" viewBox="0 0 24 24">
+      <path d="M21 11a9 9 0 0 1-9 9H4l2-5
+        a9 9 0 1 1 15-4Z"/>
+    </symbol>
+
+    <symbol id="icon-close" viewBox="0 0 24 24">
+      <path d="M6 6l12 12M18 6L6 18"/>
+    </symbol>
+
+    <symbol id="icon-globe" viewBox="0 0 24 24">
+      <circle cx="12" cy="12" r="9"/>
+      <ellipse cx="12" cy="12" rx="4" ry="9"/>
+      <path d="M3 12h18"/>
+    </symbol>
+
+    <symbol id="icon-book" viewBox="0 0 24 24">
+      <path d="M12 6c-3-3-7-3-10-2v15
+        c4-1 7 0 10 2
+        c3-2 6-3 10-2V4
+        c-3-1-7-1-10 2ZM12 6v15"/>
+    </symbol>
+
+    <symbol id="icon-code" viewBox="0 0 24 24">
+      <path d="m8 6-6 6 6 6m8-12 6 6-6 6m-2-15-4 18"/>
+    </symbol>
+
+    <symbol id="icon-pen" viewBox="0 0 24 24">
+      <path d="m4 20 1-6L16 3l5 5-11 11-6 1Z
+        M13 6l5 5"/>
+    </symbol>
+
+    <symbol id="icon-sun" viewBox="0 0 24 24">
+      <circle cx="12" cy="12" r="4"/>
+      <path d="M12 2v2M12 20v2M2 12h2M20 12h2
+        M5 5l2 2M17 17l2 2M5 19l2-2M17 7l2-2"/>
+    </symbol>
+
+    <symbol id="icon-trash" viewBox="0 0 24 24">
+      <path d="M3 6h18M9 6V3h6v3
+        M6 6l1 15h10l1-15M10 10v7M14 10v7"/>
+    </symbol>
+
+  </svg>
+
+  <!-- SIDEBAR -->
+  <aside id="sidebar" class="sidebar">
+
+    <div class="sidebar-header">
+
+      <div class="brand">
+        <svg class="brand-logo">
+          <use href="#omnix-logo"/>
+        </svg>
+        <span>OMNIX</span>
       </div>
-      <button id="newChatBtn" class="new-chat-btn"><span class="plus">＋</span> New chat <kbd>Ctrl K</kbd></button>
-      <div class="side-label">WORKSPACE</div>
-      <nav class="side-nav">
-        <button class="nav-item active" id="allChatsBtn"><span class="nav-icon">◷</span> All chats</button>
-        <button class="nav-item" id="savedChatsBtn"><span class="nav-icon">☆</span> Starred</button>
-      </nav>
-      <div class="history-heading"><span>RECENTS</span><button id="clearHistoryBtn" class="text-btn">Clear</button></div>
-      <div id="conversationList" class="conversation-list"></div>
-      <div class="sidebar-bottom">
-        <div class="plan-card"><div class="plan-icon">✳</div><div><strong>Your AI workspace</strong><span>Cloud AI connected</span></div></div>
-        <button id="themeBtn" class="nav-item"><span class="nav-icon">◐</span> Appearance <span class="nav-tail">Dark</span></button>
-        <button id="helpBtn" class="nav-item"><span class="nav-icon">?</span> Help & setup</button>
-        <div class="user-row"><div class="avatar">N</div><div class="user-info"><strong>Personal workspace</strong><span id="connectionStatus">Connecting…</span></div><span class="status-dot" id="statusDot"></span></div>
-      </div>
-    </aside>
-    <div id="sidebarScrim" class="sidebar-scrim"></div>
-    <main class="main-panel">
-      <header class="topbar">
-        <div class="topbar-left"><button id="openSidebar" class="icon-btn mobile-only" aria-label="Open menu">☰</button><div class="breadcrumb">Workspace <span>/</span> <strong id="topbarTitle">New chat</strong></div></div>
-        <div class="topbar-right"><div class="model-control"><span class="model-indicator"></span><select id="modelSelect" aria-label="AI model"><option value="gemma">NOVA AI</option></select><span class="chevron">⌄</span></div><button id="newChatTopBtn" class="top-new-btn">＋ <span>New chat</span></button></div>
-      </header>
-      <section class="chat-area" id="chatArea">
-        <div id="welcomeView" class="welcome-view">
-          <div class="welcome-orb"><div class="orb-core">N</div><span class="orb-ring ring-one"></span><span class="orb-ring ring-two"></span><span class="orb-spark spark-a">✦</span><span class="orb-spark spark-b">✧</span></div>
-          <div class="eyebrow">THINK. CREATE. EXPLORE.</div>
-          <h1>Your ideas,<br><span>in motion.</span></h1>
-          <p class="welcome-copy">A little help, a big brainstorm, or a deep dive.<br>What are we figuring out today?</p>
-          <div class="suggestion-grid">
-            <button class="suggestion-card" data-prompt="Explain a difficult topic to me in simple language, with an example."><span class="suggestion-icon violet">✳</span><span><strong>Learn something</strong><small>Break down a tricky topic</small></span><b>↗</b></button>
-            <button class="suggestion-card" data-prompt="Help me research a topic and explain the key findings."><span class="suggestion-icon blue">⌕</span><span><strong>Explore an idea</strong><small>Understand something new</small></span><b>↗</b></button>
-            <button class="suggestion-card" data-prompt="Help me plan a creative project from idea to finished result."><span class="suggestion-icon pink">✧</span><span><strong>Create something</strong><small>Turn an idea into a plan</small></span><b>↗</b></button>
-            <button class="suggestion-card" data-prompt="Help me understand and improve this code. Explain each important change."><span class="suggestion-icon amber">⌘</span><span><strong>Build with code</strong><small>Debug, build, and explore</small></span><b>↗</b></button>
-          </div>
-        </div>
-        <div id="messages" class="messages hidden" aria-live="polite"></div>
-      </section>
-      <footer class="composer-wrap">
-        <div id="attachmentPreview" class="attachment-preview hidden"></div>
-        <div class="composer-box">
-          <textarea id="messageInput" rows="1" placeholder="Message NOVA…" aria-label="Message NOVA"></textarea>
-          <div class="composer-bottom">
-            <div class="composer-tools">
-              <input id="fileInput" type="file" class="hidden" multiple>
-              <button id="attachBtn" class="tool-btn" title="Attach file"><span>＋</span><label>Attach</label></button>
-              <button id="webSearchBtn" class="tool-btn" title="Web search is not connected"><span>⌕</span><label>Web search</label></button>
-              <button id="deepResearchBtn" class="tool-btn" title="Deep research is not connected"><span>✧</span><label>Deep research</label></button>
-              <button id="imageGenBtn" class="tool-btn" title="Image generation is not connected"><span>▧</span><label>Images</label></button>
-            </div>
-            <div class="composer-actions">
-              <button id="micBtn" class="round-tool" title="Voice input" aria-label="Voice input">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="2.5" width="6" height="12" rx="3"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3.5M9 21.5h6"/></svg>
-              </button>
-              <button id="sendBtn" class="send-btn" title="Send message" aria-label="Send message"><span>↑</span></button>
-            </div>
-          </div>
-        </div>
-        <div class="composer-note">NOVA AI · Live streaming responses</div>
-      </footer>
-    </main>
-  </div>
-  <div id="toast" class="toast" role="status" aria-live="polite"></div>
-  <dialog id="helpDialog" class="help-dialog">
-    <div class="dialog-head"><div><div class="eyebrow">QUICK GUIDE</div><h2>Make NOVA yours.</h2></div><button id="closeHelp" class="icon-btn" aria-label="Close">×</button></div>
-    <div class="help-content">
-      <div class="help-row"><span>01</span><div><strong>Chat naturally</strong><p>Ask questions, brainstorm, write, learn, plan, or work through code. Each chat keeps its context.</p></div></div>
-      <div class="help-row"><span>02</span><div><strong>Live responses</strong><p>NOVA displays the answer as the AI sends it.</p></div></div>
-      <div class="help-row"><span>03</span><div><strong>Voice input</strong><p>Use the microphone for browser speech recognition. Availability depends on your browser.</p></div></div>
-      <div class="notice-box"><strong>Feature status</strong><p>Web search, image generation and file analysis are not connected in this version. Workers AI usage is subject to Cloudflare's current plan and usage limits.</p></div>
+
+      <button id="closeSidebar" class="icon-btn"
+        aria-label="Close sidebar">
+        <svg><use href="#icon-close"/></svg>
+      </button>
+
     </div>
-  </dialog>
+
+    <button id="newChatBtn" class="new-chat-btn">
+      <svg><use href="#icon-plus"/></svg>
+      New chat
+    </button>
+
+    <div class="history-label">Recent conversations</div>
+
+    <div id="historyList" class="history-list"></div>
+
+    <div class="sidebar-footer">
+
+      <button id="themeToggle" class="sidebar-action">
+        <svg><use href="#icon-sun"/></svg>
+        <span>Change theme</span>
+      </button>
+
+      <button id="clearHistory" class="sidebar-action">
+        <svg><use href="#icon-trash"/></svg>
+        Clear history
+      </button>
+
+      <div class="sidebar-credit">
+        OMNIX AI Assistant
+      </div>
+
+    </div>
+
+  </aside>
+
+  <div id="overlay" class="overlay"></div>
+
+  <!-- MAIN APPLICATION -->
+  <main class="app">
+
+    <header class="topbar">
+
+      <button id="menuBtn" class="icon-btn"
+        aria-label="Open sidebar">
+        <svg><use href="#icon-menu"/></svg>
+      </button>
+
+      <div class="top-brand">
+        <svg class="top-logo">
+          <use href="#omnix-logo"/>
+        </svg>
+        <span>OMNIX</span>
+      </div>
+
+      <button id="topNewChat" class="icon-btn"
+        aria-label="New chat">
+        <svg><use href="#icon-plus"/></svg>
+      </button>
+
+    </header>
+
+    <section id="chatArea" class="chat-area">
+
+      <!-- WELCOME SCREEN -->
+      <div id="welcome" class="welcome">
+
+        <div class="hero-logo">
+          <svg viewBox="0 0 100 100"
+            aria-label="OMNIX logo">
+            <use href="#omnix-logo"/>
+          </svg>
+        </div>
+
+        <h1>OMNIX</h1>
+
+        <p class="welcome-subtitle">
+          Your intelligent AI assistant.
+        </p>
+
+        <div class="suggestions">
+
+          <button class="suggestion"
+            data-prompt="Explain a difficult concept in simple words.">
+
+            <svg><use href="#icon-book"/></svg>
+
+            <span>
+              <strong>Study & Learn</strong>
+              <small>Understand any concept</small>
+            </span>
+
+          </button>
+
+          <button class="suggestion"
+            data-prompt="Help me write and improve my code.">
+
+            <svg><use href="#icon-code"/></svg>
+
+            <span>
+              <strong>Code Assistant</strong>
+              <small>Write and improve code</small>
+            </span>
+
+          </button>
+
+          <button class="suggestion"
+            data-prompt="Help me research a topic in detail.">
+
+            <svg><use href="#icon-globe"/></svg>
+
+            <span>
+              <strong>Research</strong>
+              <small>Explore information</small>
+            </span>
+
+          </button>
+
+          <button class="suggestion"
+            data-prompt="Help me write something creative.">
+
+            <svg><use href="#icon-pen"/></svg>
+
+            <span>
+              <strong>Creative Writing</strong>
+              <small>Turn ideas into words</small>
+            </span>
+
+          </button>
+
+        </div>
+
+      </div>
+
+      <!-- CHAT MESSAGES -->
+      <div id="messages" class="messages" hidden></div>
+
+    </section>
+
+    <!-- MESSAGE COMPOSER -->
+    <footer class="composer-area">
+
+      <form id="chatForm" class="composer">
+
+        <textarea
+          id="messageInput"
+          rows="1"
+          placeholder="Ask OMNIX anything..."
+          aria-label="Message OMNIX"
+        ></textarea>
+
+        <div class="composer-controls">
+
+          <button type="button" id="micBtn"
+            class="mic-btn" aria-label="Voice input">
+            <svg><use href="#icon-mic"/></svg>
+          </button>
+
+          <button type="submit" id="sendBtn"
+            class="send-btn" aria-label="Send message">
+            <svg><use href="#icon-send"/></svg>
+          </button>
+
+        </div>
+
+      </form>
+
+      <p class="disclaimer">
+        OMNIX can make mistakes. Verify important information.
+      </p>
+
+    </footer>
+
+  </main>
+
+  <script src="app.js"></script>
+
 </body>
 </html>
