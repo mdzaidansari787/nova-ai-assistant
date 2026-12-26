@@ -2,21 +2,19 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-
   <meta name="viewport"
-    content="width=device-width, initial-scale=1.0,
-    viewport-fit=cover">
-
+    content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <meta name="theme-color" content="#E9E8E3">
 
   <title>OMNIX AI</title>
 
   <link rel="stylesheet" href="styles.css">
+  <script src="app.js" defer></script>
 </head>
 
 <body>
 
-  <!-- SVG ICON LIBRARY -->
+  <!-- OMNIX SVG LIBRARY -->
   <svg xmlns="http://www.w3.org/2000/svg"
     class="svg-library" aria-hidden="true">
 
@@ -80,7 +78,7 @@
 
     <symbol id="icon-sun" viewBox="0 0 24 24">
       <circle cx="12" cy="12" r="4"/>
-      <path d="M12 2v2M12 20v2M2 12h2M20 12h2
+      <path d="M12 2v3M12 20v2M2 12h3M19 12h3
         M5 5l2 2M17 17l2 2M5 19l2-2M17 7l2-2"/>
     </symbol>
 
@@ -95,22 +93,20 @@
   <aside id="sidebar" class="sidebar">
 
     <div class="sidebar-header">
-
       <div class="brand">
-        <svg class="brand-logo">
+        <svg class="brand-logo" aria-hidden="true">
           <use href="#omnix-logo"/>
         </svg>
         <span>OMNIX</span>
       </div>
 
       <button id="closeSidebar" class="icon-btn"
-        aria-label="Close sidebar">
+        type="button" aria-label="Close sidebar">
         <svg><use href="#icon-close"/></svg>
       </button>
-
     </div>
 
-    <button id="newChatBtn" class="new-chat-btn">
+    <button id="newChatBtn" class="new-chat-btn" type="button">
       <svg><use href="#icon-plus"/></svg>
       New chat
     </button>
@@ -121,22 +117,19 @@
 
     <div class="sidebar-footer">
 
-      <button id="themeToggle" class="sidebar-action">
+      <button id="themeToggle" class="sidebar-action" type="button">
         <svg><use href="#icon-sun"/></svg>
-        <span>Change theme</span>
+        <span>Switch to dark theme</span>
       </button>
 
-      <button id="clearHistory" class="sidebar-action">
+      <button id="clearHistory" class="sidebar-action" type="button">
         <svg><use href="#icon-trash"/></svg>
-        Clear history
+        <span>Clear history</span>
       </button>
 
-      <div class="sidebar-credit">
-        OMNIX AI Assistant
-      </div>
+      <div class="sidebar-credit">OMNIX AI Assistant</div>
 
     </div>
-
   </aside>
 
   <div id="overlay" class="overlay"></div>
@@ -147,19 +140,19 @@
     <header class="topbar">
 
       <button id="menuBtn" class="icon-btn"
-        aria-label="Open sidebar">
+        type="button" aria-label="Open sidebar">
         <svg><use href="#icon-menu"/></svg>
       </button>
 
       <div class="top-brand">
-        <svg class="top-logo">
+        <svg class="top-logo" aria-hidden="true">
           <use href="#omnix-logo"/>
         </svg>
         <span>OMNIX</span>
       </div>
 
       <button id="topNewChat" class="icon-btn"
-        aria-label="New chat">
+        type="button" aria-label="New chat">
         <svg><use href="#icon-plus"/></svg>
       </button>
 
@@ -171,8 +164,7 @@
       <div id="welcome" class="welcome">
 
         <div class="hero-logo">
-          <svg viewBox="0 0 100 100"
-            aria-label="OMNIX logo">
+          <svg viewBox="0 0 100 100" aria-label="OMNIX logo">
             <use href="#omnix-logo"/>
           </svg>
         </div>
@@ -185,56 +177,43 @@
 
         <div class="suggestions">
 
-          <button class="suggestion"
+          <button class="suggestion" type="button"
             data-prompt="Explain a difficult concept in simple words.">
-
             <svg><use href="#icon-book"/></svg>
-
             <span>
               <strong>Study & Learn</strong>
               <small>Understand any concept</small>
             </span>
-
           </button>
 
-          <button class="suggestion"
+          <button class="suggestion" type="button"
             data-prompt="Help me write and improve my code.">
-
             <svg><use href="#icon-code"/></svg>
-
             <span>
               <strong>Code Assistant</strong>
               <small>Write and improve code</small>
             </span>
-
           </button>
 
-          <button class="suggestion"
-            data-prompt="Help me research a topic in detail.">
-
+          <button class="suggestion" type="button"
+            data-prompt="Explain a topic in detail with examples.">
             <svg><use href="#icon-globe"/></svg>
-
             <span>
-              <strong>Research</strong>
+              <strong>Explore Topics</strong>
               <small>Explore information</small>
             </span>
-
           </button>
 
-          <button class="suggestion"
+          <button class="suggestion" type="button"
             data-prompt="Help me write something creative.">
-
             <svg><use href="#icon-pen"/></svg>
-
             <span>
               <strong>Creative Writing</strong>
               <small>Turn ideas into words</small>
             </span>
-
           </button>
 
         </div>
-
       </div>
 
       <!-- CHAT MESSAGES -->
@@ -250,6 +229,7 @@
         <textarea
           id="messageInput"
           rows="1"
+          maxlength="5000"
           placeholder="Ask OMNIX anything..."
           aria-label="Message OMNIX"
         ></textarea>
@@ -267,7 +247,6 @@
           </button>
 
         </div>
-
       </form>
 
       <p class="disclaimer">
@@ -277,8 +256,6 @@
     </footer>
 
   </main>
-
-  <script src="app.js"></script>
 
 </body>
 </html>
