@@ -1,6 +1,4 @@
-/* =========================
-   OMNIX DESIGN SYSTEM
-========================= */
+/* OMNIX DESIGN SYSTEM */
 
 :root {
   color-scheme: light;
@@ -17,21 +15,20 @@
   --sage-light: #DCE4D8;
 
   --surface: rgba(255, 255, 255, 0.68);
-  --surface-hover: rgba(255, 255, 255, 0.9);
+  --surface-hover: rgba(255, 255, 255, 0.94);
   --border: rgba(48, 53, 47, 0.12);
 
   --shadow: 0 8px 30px rgba(48, 53, 47, 0.07);
 
-  --background:
-    radial-gradient(
-      ellipse at 50% 0%,
-      #FFFFFF 0%,
-      #E9E8E3 55%,
-      #D4D5CE 100%
-    );
+  --background: radial-gradient(
+    ellipse at 50% 0%,
+    #FFFFFF 0%,
+    #E9E8E3 55%,
+    #D4D5CE 100%
+  );
 }
 
-/* OPTIONAL DARK THEME */
+/* DARK THEME */
 
 body.dark-theme {
   color-scheme: dark;
@@ -53,18 +50,15 @@ body.dark-theme {
 
   --shadow: 0 8px 30px rgba(0, 0, 0, 0.2);
 
-  --background:
-    radial-gradient(
-      ellipse at 50% 0%,
-      #303A30 0%,
-      #1E241E 55%,
-      #151A15 100%
-    );
+  --background: radial-gradient(
+    ellipse at 50% 0%,
+    #303A30 0%,
+    #1E241E 55%,
+    #151A15 100%
+  );
 }
 
-/* =========================
-   GLOBAL
-========================= */
+/* GLOBAL */
 
 * {
   box-sizing: border-box;
@@ -88,7 +82,6 @@ body {
 
   background: var(--background);
   color: var(--graphite);
-
   overflow: hidden;
   -webkit-font-smoothing: antialiased;
 }
@@ -146,9 +139,7 @@ svg {
   stroke-linejoin: round;
 }
 
-/* =========================
-   MAIN APP
-========================= */
+/* MAIN APPLICATION */
 
 .app {
   display: flex;
@@ -163,9 +154,7 @@ svg {
   display: flex;
   align-items: center;
   justify-content: space-between;
-
   padding: 14px 20px;
-
   flex-shrink: 0;
 }
 
@@ -179,7 +168,6 @@ svg {
 
   border: 1px solid var(--border);
   border-radius: 14px;
-
   background: var(--surface);
 
   transition: background 0.2s ease;
@@ -205,14 +193,11 @@ svg {
   color: var(--sage);
 }
 
-/* =========================
-   CHAT AREA
-========================= */
+/* CHAT AREA */
 
 .chat-area {
   flex: 1;
   min-height: 0;
-
   overflow-y: auto;
   overscroll-behavior: contain;
 
@@ -223,27 +208,22 @@ svg {
   scrollbar-color: var(--soft-stone) transparent;
 }
 
-/* =========================
-   WELCOME SCREEN
-========================= */
+/* WELCOME SCREEN */
 
 .welcome {
   width: min(100%, 620px);
-
   margin: auto;
   padding: 30px 20px;
 
   display: flex;
   flex-direction: column;
   align-items: center;
-
   text-align: center;
 }
 
 .hero-logo {
   width: 112px;
   height: 112px;
-
   color: var(--sage);
 
   display: flex;
@@ -251,7 +231,6 @@ svg {
   justify-content: center;
 
   margin-bottom: 22px;
-
   animation: logoAppear 0.65s ease both;
 }
 
@@ -284,28 +263,22 @@ svg {
 
   margin: 0;
   padding-left: 0.14em;
-
   color: var(--graphite);
 }
 
 .welcome-subtitle {
   margin: 12px 0 30px;
-
   font-size: 16px;
   line-height: 1.5;
-
   color: var(--muted);
 }
 
-/* =========================
-   SUGGESTION CARDS
-========================= */
+/* SUGGESTION CARDS */
 
 .suggestions {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 12px;
-
   width: 100%;
 }
 
@@ -313,14 +286,11 @@ svg {
   display: flex;
   align-items: flex-start;
   gap: 12px;
-
   text-align: left;
 
   padding: 18px 16px;
-
   border: 1px solid var(--border);
   border-radius: 18px;
-
   background: var(--surface);
 
   transition:
@@ -356,14 +326,11 @@ svg {
   line-height: 1.4;
 }
 
-/* =========================
-   CHAT MESSAGES
-========================= */
+/* CHAT MESSAGES */
 
 .messages {
   width: min(100%, 820px);
   margin: 0 auto;
-
   padding: 20px 20px 30px;
 
   display: flex;
@@ -375,21 +342,16 @@ svg {
   max-width: 100%;
   line-height: 1.65;
   font-size: 16px;
-
   overflow-wrap: anywhere;
-  white-space: pre-wrap;
 }
 
 .message.user {
   align-self: flex-end;
-
   max-width: 85%;
-
   padding: 13px 18px;
 
   background: var(--sage-light);
   border: 1px solid var(--border);
-
   border-radius: 20px 20px 5px 20px;
 }
 
@@ -402,7 +364,6 @@ svg {
   display: flex;
   align-items: center;
   gap: 8px;
-
   margin-bottom: 10px;
 
   color: var(--sage);
@@ -436,15 +397,11 @@ svg {
   }
 }
 
-/* =========================
-   COMPOSER
-========================= */
+/* COMPOSER */
 
 .composer-area {
   flex-shrink: 0;
-
   width: min(100%, 860px);
-
   margin: 0 auto;
 
   padding:
@@ -456,14 +413,11 @@ svg {
   display: flex;
   flex-direction: column;
   gap: 8px;
-
   padding: 16px;
 
   background: var(--surface-hover);
-
   border: 1px solid var(--border);
   border-radius: 24px;
-
   box-shadow: var(--shadow);
 
   transition: border-color 0.2s ease;
@@ -475,11 +429,9 @@ svg {
 
 #messageInput {
   width: 100%;
-
   min-height: 28px;
   max-height: 180px;
-
-  padding: 2px 2px;
+  padding: 2px;
 
   border: none;
   outline: none;
@@ -487,7 +439,6 @@ svg {
 
   background: transparent;
   color: var(--graphite);
-
   font-size: 16px;
   line-height: 1.5;
 }
@@ -511,7 +462,6 @@ svg {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-
   border-radius: 50%;
 }
 
@@ -539,20 +489,16 @@ svg {
 
 .disclaimer {
   margin: 10px 0 0;
-
   font-size: 11px;
   text-align: center;
   color: var(--muted);
 }
 
-/* =========================
-   SIDEBAR
-========================= */
+/* SIDEBAR */
 
 .sidebar {
   position: fixed;
   z-index: 20;
-
   top: 0;
   bottom: 0;
   left: 0;
@@ -561,7 +507,6 @@ svg {
 
   display: flex;
   flex-direction: column;
-
   padding: 20px;
 
   background: var(--pearl);
@@ -581,10 +526,8 @@ svg {
   z-index: 15;
 
   background: rgba(20, 25, 20, 0.25);
-
   opacity: 0;
   visibility: hidden;
-
   transition: opacity 0.25s ease;
 }
 
@@ -597,7 +540,6 @@ svg {
   display: flex;
   align-items: center;
   justify-content: space-between;
-
   margin-bottom: 24px;
 }
 
@@ -624,19 +566,15 @@ svg {
   gap: 10px;
 
   padding: 13px;
-
   border: 0;
   border-radius: 14px;
-
   background: var(--sage);
   color: white;
-
   font-weight: 600;
 }
 
 .history-label {
   margin: 28px 0 12px;
-
   font-size: 12px;
   color: var(--muted);
   font-weight: 600;
@@ -654,16 +592,14 @@ svg {
   gap: 10px;
 
   width: 100%;
-
   padding: 12px;
   margin-bottom: 5px;
 
   border: 1px solid transparent;
   border-radius: 12px;
-
   background: transparent;
-  text-align: left;
 
+  text-align: left;
   font-size: 14px;
 }
 
@@ -695,7 +631,6 @@ svg {
   gap: 12px;
 
   width: 100%;
-
   padding: 12px;
 
   background: transparent;
@@ -712,14 +647,11 @@ svg {
 
 .sidebar-credit {
   padding: 14px 12px 4px;
-
   font-size: 12px;
   color: var(--muted);
 }
 
-/* =========================
-   MOBILE
-========================= */
+/* MOBILE */
 
 @media (max-width: 600px) {
   .topbar {
@@ -752,7 +684,6 @@ svg {
   .suggestion {
     flex-direction: column;
     gap: 8px;
-
     padding: 13px;
     border-radius: 15px;
   }
