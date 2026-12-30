@@ -1,8 +1,10 @@
 (() => {
 'use strict';
 const $=s=>document.querySelector(s), app=$('#app'), prompt=$('#prompt'), scroll=$('#scroll');
-const API='https://nova-ai-brain.zaiduu1911.workers.dev/api/chat';
-const KEY='omnix_conversations_v1', THEME='omnix_theme_v1', SETTINGS='omnix_settings_v1', PROMPTS='omnix_prompts_v1', FOLDERS='omnix_folders_v1';
+const API='https://jarvis-ai-brain.zaiduu1911.workers.dev/api/chat';
+const KEY='jarvis_conversations_v1', THEME='jarvis_theme_v1', SETTINGS='jarvis_settings_v1', PROMPTS='jarvis_prompts_v1', FOLDERS='jarvis_folders_v1';
+// Migrate existing OMNIX browser data once so saved chats and preferences are not lost.
+for(const [oldKey,newKey] of [['omnix_conversations_v1',KEY],['omnix_theme_v1',THEME],['omnix_settings_v1',SETTINGS],['omnix_prompts_v1',PROMPTS],['omnix_folders_v1',FOLDERS]]){if(localStorage.getItem(newKey)===null&&localStorage.getItem(oldKey)!==null)localStorage.setItem(newKey,localStorage.getItem(oldKey));}
 let chats=[],active=null,busy=false,photo='',research=false,recognition=null,toastTimer,selectedFolder='all';
 const read=(k,d)=>{try{return JSON.parse(localStorage.getItem(k)||JSON.stringify(d));}catch{return d;}};
 chats=read(KEY,[]);if(!Array.isArray(chats))chats=[];
@@ -25,18 +27,18 @@ function formatText(s){
   t=t.replace(/\*\*(.+?)\*\*/g,'<strong>$1</strong>').replace(/\*(.+?)\*/g,'<em>$1</em>');
   t=t.replace(/(^|\n)[-*] (.*)(?=\n|$)/g,'$1<li>$2</li>').replace(/(?:<li>.*<\/li>\n?)+/g,x=>'<ul>'+x+'</ul>');
   t=t.replace(/\n/g,'<br>');
-  return t.replace(/\[([^\]\n]+)\]\((https?:\/\/[^\s)]+)\)|(https?:\/\/[^\s<]*[^\s<.,)\]])/g,(_,l,u,b)=>'<a href="'+(u||b)+'" target="_blank" rel="noopener noreferrer">'+(l||b)+'</a>');
+  return t.replace(/(https?:\/\/[^\s<]+)/g,'<a href="$1" target="_blank" rel="noopener noreferrer">$1</a>');
 }
 function add(role,text,img){
  const row=document.createElement('div');row.className='message '+(role==='user'?'user':'assistant');
  if(role==='user'){if(img){const im=document.createElement('img');im.src=img;im.alt='Attached image';row.append(im);}row.append(document.createTextNode(text));}
- else{const logo=document.createElement('span');logo.className='mini';logo.textContent='✦';const wrap=document.createElement('div');wrap.className='answer';const name=document.createElement('b');name.textContent='OMNIX';const body=document.createElement('div');body.className='answer-content';body.innerHTML=formatText(text);wrap.append(name,body);row.append(logo,wrap);row._answer=body;}
+ else{const logo=document.createElement('span');logo.className='mini';logo.textContent='✦';const wrap=document.createElement('div');wrap.className='answer';const name=document.createElement('b');name.textContent='J.A.R.V.I.S.';const body=document.createElement('div');body.className='answer-content';body.innerHTML=formatText(text);wrap.append(name,body);row.append(logo,wrap);row._answer=body;}
  $('#messages').append(row);bottom();return role==='assistant'?row._answer:row;
 }
 function render(){const m=$('#messages');m.replaceChildren();for(const x of current()?.messages||[])add(x.role,x.content,x.image);mode();bottom();}
 function close(){ $('#sidebar').hidden=true;$('#overlay').hidden=true;}
 function saveChatTitle(c,text){if(!c.title||c.title==='New chat')c.title=text.slice(0,48)||'New chat';}
-function exportChat(c){const blob=new Blob([JSON.stringify(c,null,2)],{type:'application/json'});download(blob,(c.title||'omnix-chat').replace(/[^a-z0-9-_]+/gi,'_')+'.json');}
+function exportChat(c){const blob=new Blob([JSON.stringify(c,null,2)],{type:'application/json'});download(blob,(c.title||'jarvis-chat').replace(/[^a-z0-9-_]+/gi,'_')+'.json');}
 function download(blob,name){const u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(u),1000);}
 function history(){
  const h=$('#history');h.replaceChildren();
@@ -65,14 +67,14 @@ async function send(value){
  saveChatTitle(c,text);
  const previous=c.messages.slice(-10).map(m=>({role:m.role,content:m.content}));
  c.messages.push({role:'user',content:text,...(image?{image}:{})});
- prompt.value='';resize();clearPhoto();prompt.blur();modeUI();add('user',text,image);const answer=add('assistant','…');setBusy(true);save();
+ prompt.value='';resize();clearPhoto();prompt.blur();modeUI();add('user',text,image);const answer=add('assistant','Thinking…');setBusy(true);save();
  let result='';
  try{
   const r=await fetch(API,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({message:text,history:previous,image,research:research||mode==='research',mode,customInstructions:settings.instructions})});
   if(!r.ok){let msg='Request failed ('+r.status+')';try{msg=(await r.json()).error||msg;}catch{}throw Error(msg);}
   if(!r.body)throw Error('Empty response');
   const reader=r.body.getReader(),decoder=new TextDecoder();let buf='';
-  function line(l){if(!l.startsWith('data:'))return;const raw=l.slice(5).trim();if(!raw||raw==='[DONE]')return;let d;try{d=JSON.parse(raw);}catch{return;}if(d.error)throw Error(d.error);if(d.status){status(d.status,true);}
+  function line(l){if(!l.startsWith('data:'))return;const raw=l.slice(5).trim();if(!raw||raw==='[DONE]')return;let d;try{d=JSON.parse(raw);}catch{return;}if(d.error)throw Error(d.error);if(d.status){status(d.status,true);if(!result)answer.textContent=d.status+'…';}
    const token=d.response??d.choices?.[0]?.delta?.content??d.delta?.text??d.text??'';
    if(typeof token==='string'&&token){result+=token;answer.innerHTML=formatText(result);status('Responding',true);bottom();}
   }
@@ -90,7 +92,7 @@ $('#searchOpen').onclick=()=>{history();$('#sidebar').hidden=false;$('#overlay')
 $('#newFolder').onclick=()=>{const f=promptFolder();if(f&&!folders.includes(f)){folders.push(f);localStorage.setItem(FOLDERS,JSON.stringify(folders));renderFolders();}};
 function promptFolder(){return window.prompt('Folder name:')?.trim();}
 $('#savePrompt').onclick=()=>{const p=prompt.value.trim();if(!p){toast('Type a prompt first.');return;}savedPrompts.unshift(p);savedPrompts=[...new Set(savedPrompts)].slice(0,50);localStorage.setItem(PROMPTS,JSON.stringify(savedPrompts));renderPrompts();toast('Prompt saved.');};
-$('#exportAll').onclick=()=>download(new Blob([JSON.stringify(chats,null,2)],{type:'application/json'}),'omnix-conversations.json');
+$('#exportAll').onclick=()=>download(new Blob([JSON.stringify(chats,null,2)],{type:'application/json'}),'jarvis-conversations.json');
 $('#settingsOpen').onclick=()=>{$('#customInstructions').value=settings.instructions||'';$('#settings').hidden=false;};
 $('#settingsClose').onclick=()=>$('#settings').hidden=true;
 $('#saveSettings').onclick=()=>{settings.instructions=$('#customInstructions').value.trim().slice(0,4000);localStorage.setItem(SETTINGS,JSON.stringify(settings));$('#settings').hidden=true;toast('Settings saved.');};
