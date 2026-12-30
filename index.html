@@ -1,3 +1,4 @@
+
 <!doctype html>
 <html lang="en">
 <head>
@@ -7,71 +8,253 @@
 <title>OMNIX</title>
 <link rel="stylesheet" href="styles.css">
 <script defer src="app.js"></script>
+
+<style>
+/* Homepage suggestions */
+.suggestions{
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:9px;
+  margin:24px auto 10px;
+  max-width:440px;
+}
+
+.suggestions button{
+  display:flex;
+  align-items:center;
+  gap:10px;
+  min-height:55px;
+  padding:10px 13px;
+  text-align:left;
+  border-radius:15px;
+  background:var(--surface);
+  border:1px solid var(--border);
+  font-size:13px;
+  line-height:1.35;
+  font-weight:500;
+  box-shadow:0 3px 12px rgba(47,56,43,.035);
+  transition:background .2s ease,border-color .2s ease;
+}
+
+.suggestions button:active{
+  background:var(--user);
+  border-color:var(--sage);
+}
+
+.suggestion-icon{
+  display:grid;
+  place-items:center;
+  width:31px;
+  height:31px;
+  flex:0 0 31px;
+  border-radius:10px;
+  background:color-mix(in srgb,var(--sage) 13%,transparent);
+  color:var(--accent);
+  font-size:17px;
+}
+
+@media(max-width:380px){
+  .suggestions{
+    gap:7px;
+  }
+  .suggestions button{
+    padding:9px;
+    font-size:12px;
+  }
+}
+
+@media(max-height:700px){
+  .suggestions{
+    margin-top:14px;
+  }
+}
+</style>
 </head>
+
 <body>
 <div id="app" class="app home">
+
 <header>
   <button id="menu" aria-label="Open workspace">☰</button>
   <span>OMNIX</span>
-  <div class="head-actions"><button id="searchOpen" aria-label="Search chats">⌕</button><button id="theme" aria-label="Toggle theme">◐</button></div>
+  <div class="head-actions">
+    <button id="searchOpen" aria-label="Search chats">⌕</button>
+    <button id="theme" aria-label="Toggle theme">◐</button>
+  </div>
 </header>
+
 <main>
+
   <section class="identity">
-    <svg class="logo" viewBox="0 0 100 100" aria-label="OMNIX logo"><path fill="currentColor" d="M50 3 C55 31 69 45 97 50 C69 55 55 69 50 97 C45 69 31 55 3 50 C31 45 45 31 50 3Z"/></svg>
-    <b>OMNIX</b><small id="status">● Ready</small>
+    <svg class="logo" viewBox="0 0 100 100" aria-label="OMNIX logo">
+      <path fill="currentColor" d="M50 3 C55 31 69 45 97 50 C69 55 55 69 50 97 C45 69 31 55 3 50 C31 45 45 31 50 3Z"/>
+    </svg>
+    <b>OMNIX</b>
+    <small id="status">● Ready</small>
   </section>
+
   <div id="scroll">
+
     <section id="welcome">
-      <h1>How can I help?</h1><p>Your personal AI workspace.</p>
-      <div class="mode-grid" aria-label="Choose a mode">
-        <button data-mode="general"><span class="mode-icon">✦</span><span>General AI</span></button>
-        <button data-mode="research"><span class="mode-icon">⌕</span><span>Deep Research</span></button>
-        <button data-mode="coding"><span class="mode-icon">⌘</span><span>Coding</span></button>
-        <button data-mode="study"><span class="mode-icon">▤</span><span>Study & Maths</span></button>
+
+      <h1>How can I help?</h1>
+      <p>Your personal AI workspace.</p>
+
+      <div class="suggestions" aria-label="Suggested prompts">
+
+        <button type="button" data-prompt="Explain a difficult topic to me in simple words with examples.">
+          <span class="suggestion-icon">✦</span>
+          <span>Explain anything</span>
+        </button>
+
+        <button type="button" data-prompt="Research this topic in depth and provide reliable sources and citations: ">
+          <span class="suggestion-icon">⌕</span>
+          <span>Research a topic</span>
+        </button>
+
+        <button type="button" data-prompt="Help me write, review or debug this code: ">
+          <span class="suggestion-icon">⌘</span>
+          <span>Write or debug code</span>
+        </button>
+
+        <button type="button" data-prompt="Help me solve this problem step by step: ">
+          <span class="suggestion-icon">▤</span>
+          <span>Solve a problem</span>
+        </button>
+
       </div>
+
     </section>
+
     <div id="messages" aria-live="polite"></div>
+
   </div>
 </main>
+
 <footer>
-  <div id="voiceIndicator" role="status" hidden><span class="voice-bars"><i></i><i></i><i></i><i></i><i></i></span><span>Listening...</span></div>
-  <div id="preview" hidden><img id="thumb" alt="Selected image"><button id="remove" type="button">Remove</button></div>
-  <div class="active-mode"><span>More modes</span><select id="modeSelect" aria-label="AI mode">
-    <option value="general">General AI</option><option value="research">Deep research</option><option value="coding">Coding assistant</option>
-    <option value="study">Study & mathematics</option><option value="writing">Writing assistant</option><option value="summarize">Summarization</option><option value="translate">Translation</option>
-  </select></div>
+
+  <div id="voiceIndicator" role="status" hidden>
+    <span class="voice-bars">
+      <i></i><i></i><i></i><i></i><i></i>
+    </span>
+    <span>Listening...</span>
+  </div>
+
+  <div id="preview" hidden>
+    <img id="thumb" alt="Selected image">
+    <button id="remove" type="button">Remove</button>
+  </div>
+
+  <div class="active-mode">
+    <span>More modes</span>
+    <select id="modeSelect" aria-label="AI mode">
+      <option value="general">General AI</option>
+      <option value="research">Deep research</option>
+      <option value="coding">Coding assistant</option>
+      <option value="study">Study & mathematics</option>
+      <option value="writing">Writing assistant</option>
+      <option value="summarize">Summarization</option>
+      <option value="translate">Translation</option>
+    </select>
+  </div>
+
   <form id="form">
-    <textarea id="prompt" rows="1" placeholder="Ask OMNIX..." aria-label="Message"></textarea>
+
+    <textarea
+      id="prompt"
+      rows="1"
+      placeholder="Ask OMNIX..."
+      aria-label="Message">
+    </textarea>
+
     <div class="tools">
-      <button id="attach" type="button" aria-label="Attach image">＋</button><input id="file" type="file" accept="image/jpeg,image/png,image/webp" hidden>
-      <button id="research" type="button" aria-pressed="false">Web search</button>
-      <button id="mic" type="button" aria-label="Voice input" aria-pressed="false">🎙</button>
+
+      <button id="attach" type="button" aria-label="Attach image">＋</button>
+
+      <input
+        id="file"
+        type="file"
+        accept="image/jpeg,image/png,image/webp"
+        hidden>
+
+      <button id="research" type="button" aria-pressed="false">
+        Web search
+      </button>
+
+      <button id="mic" type="button" aria-label="Voice input" aria-pressed="false">
+        🎙
+      </button>
+
       <button id="send" type="submit" aria-label="Send">↑</button>
+
     </div>
   </form>
+
   <small class="foot">OMNIX · AI WORKSPACE</small>
+
 </footer>
+
 <div id="overlay" hidden></div>
+
 <aside id="sidebar" hidden>
-  <div class="sidehead"><b>OMNIX WORKSPACE</b><button id="close" aria-label="Close">×</button></div>
+
+  <div class="sidehead">
+    <b>OMNIX WORKSPACE</b>
+    <button id="close" aria-label="Close">×</button>
+  </div>
+
   <button id="new">＋ New chat</button>
   <button id="savePrompt">＋ Save current prompt</button>
   <button id="settingsOpen">⚙ Workspace settings</button>
   <button id="exportAll">↓ Export all chats</button>
-  <label class="search-label" for="chatSearch">Search conversations</label><input id="chatSearch" placeholder="Search chats...">
-  <p>Folders</p><div id="folders" class="folder-list"></div>
+
+  <label class="search-label" for="chatSearch">
+    Search conversations
+  </label>
+
+  <input id="chatSearch" placeholder="Search chats...">
+
+  <p>Folders</p>
+  <div id="folders" class="folder-list"></div>
+
   <button id="newFolder">＋ New folder</button>
-  <p>Saved prompts</p><div id="promptLibrary"></div>
-  <p>Recent chats</p><div id="history"></div>
+
+  <p>Saved prompts</p>
+  <div id="promptLibrary"></div>
+
+  <p>Recent chats</p>
+  <div id="history"></div>
+
 </aside>
+
 <div id="settings" class="modal" hidden>
-  <div class="modal-card"><div class="sidehead"><b>WORKSPACE SETTINGS</b><button id="settingsClose">×</button></div>
+
+  <div class="modal-card">
+
+    <div class="sidehead">
+      <b>WORKSPACE SETTINGS</b>
+      <button id="settingsClose">×</button>
+    </div>
+
     <label for="customInstructions">Custom AI instructions</label>
-    <textarea id="customInstructions" rows="5" placeholder="Example: Keep answers concise and explain technical terms."></textarea>
-    <p class="muted">These instructions are sent with your messages from this browser.</p>
+
+    <textarea
+      id="customInstructions"
+      rows="5"
+      placeholder="Example: Keep answers concise and explain technical terms.">
+    </textarea>
+
+    <p class="muted">
+      These instructions are sent with your messages from this browser.
+    </p>
+
     <button id="saveSettings">Save settings</button>
+
   </div>
 </div>
+
 <div id="toast" role="status"></div>
+
 </div>
-</body></html>
+</body>
+</html>
