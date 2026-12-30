@@ -25,7 +25,7 @@ function formatText(s){
   t=t.replace(/\*\*(.+?)\*\*/g,'<strong>$1</strong>').replace(/\*(.+?)\*/g,'<em>$1</em>');
   t=t.replace(/(^|\n)[-*] (.*)(?=\n|$)/g,'$1<li>$2</li>').replace(/(?:<li>.*<\/li>\n?)+/g,x=>'<ul>'+x+'</ul>');
   t=t.replace(/\n/g,'<br>');
-  return t.replace(/(https?:\/\/[^\s<]+)/g,'<a href="$1" target="_blank" rel="noopener noreferrer">$1</a>');
+  return t.replace(/\[([^\]\n]+)\]\((https?:\/\/[^\s)]+)\)|(https?:\/\/[^\s<]*[^\s<.,)\]])/g,(_,l,u,b)=>'<a href="'+(u||b)+'" target="_blank" rel="noopener noreferrer">'+(l||b)+'</a>');
 }
 function add(role,text,img){
  const row=document.createElement('div');row.className='message '+(role==='user'?'user':'assistant');
@@ -65,14 +65,14 @@ async function send(value){
  saveChatTitle(c,text);
  const previous=c.messages.slice(-10).map(m=>({role:m.role,content:m.content}));
  c.messages.push({role:'user',content:text,...(image?{image}:{})});
- prompt.value='';resize();clearPhoto();prompt.blur();modeUI();add('user',text,image);const answer=add('assistant','Thinking…');setBusy(true);save();
+ prompt.value='';resize();clearPhoto();prompt.blur();modeUI();add('user',text,image);const answer=add('assistant','…');setBusy(true);save();
  let result='';
  try{
   const r=await fetch(API,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({message:text,history:previous,image,research:research||mode==='research',mode,customInstructions:settings.instructions})});
   if(!r.ok){let msg='Request failed ('+r.status+')';try{msg=(await r.json()).error||msg;}catch{}throw Error(msg);}
   if(!r.body)throw Error('Empty response');
   const reader=r.body.getReader(),decoder=new TextDecoder();let buf='';
-  function line(l){if(!l.startsWith('data:'))return;const raw=l.slice(5).trim();if(!raw||raw==='[DONE]')return;let d;try{d=JSON.parse(raw);}catch{return;}if(d.error)throw Error(d.error);if(d.status){status(d.status,true);if(!result)answer.textContent=d.status+'…';}
+  function line(l){if(!l.startsWith('data:'))return;const raw=l.slice(5).trim();if(!raw||raw==='[DONE]')return;let d;try{d=JSON.parse(raw);}catch{return;}if(d.error)throw Error(d.error);if(d.status){status(d.status,true);}
    const token=d.response??d.choices?.[0]?.delta?.content??d.delta?.text??d.text??'';
    if(typeof token==='string'&&token){result+=token;answer.innerHTML=formatText(result);status('Responding',true);bottom();}
   }
