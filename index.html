@@ -1,260 +1,80 @@
-
 <!doctype html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content">
 <meta name="theme-color" content="#e9e8e3">
-<title>OMNIX</title>
+<title>J.A.R.V.I.S.</title>
+<meta name="application-name" content="J.A.R.V.I.S.">
 <link rel="stylesheet" href="styles.css">
 <script defer src="app.js"></script>
-
-<style>
-/* Homepage suggestions */
-.suggestions{
-  display:grid;
-  grid-template-columns:repeat(2,minmax(0,1fr));
-  gap:9px;
-  margin:24px auto 10px;
-  max-width:440px;
-}
-
-.suggestions button{
-  display:flex;
-  align-items:center;
-  gap:10px;
-  min-height:55px;
-  padding:10px 13px;
-  text-align:left;
-  border-radius:15px;
-  background:var(--surface);
-  border:1px solid var(--border);
-  font-size:13px;
-  line-height:1.35;
-  font-weight:500;
-  box-shadow:0 3px 12px rgba(47,56,43,.035);
-  transition:background .2s ease,border-color .2s ease;
-}
-
-.suggestions button:active{
-  background:var(--user);
-  border-color:var(--sage);
-}
-
-.suggestion-icon{
-  display:grid;
-  place-items:center;
-  width:31px;
-  height:31px;
-  flex:0 0 31px;
-  border-radius:10px;
-  background:color-mix(in srgb,var(--sage) 13%,transparent);
-  color:var(--accent);
-  font-size:17px;
-}
-
-@media(max-width:380px){
-  .suggestions{
-    gap:7px;
-  }
-  .suggestions button{
-    padding:9px;
-    font-size:12px;
-  }
-}
-
-@media(max-height:700px){
-  .suggestions{
-    margin-top:14px;
-  }
-}
-</style>
 </head>
-
 <body>
 <div id="app" class="app home">
-
 <header>
   <button id="menu" aria-label="Open workspace">☰</button>
-  <span>OMNIX</span>
-  <div class="head-actions">
-    <button id="searchOpen" aria-label="Search chats">⌕</button>
-    <button id="theme" aria-label="Toggle theme">◐</button>
-  </div>
+  <span>J.A.R.V.I.S.</span>
+  <div class="head-actions"><button id="searchOpen" aria-label="Search chats">⌕</button><button id="theme" aria-label="Toggle theme">◐</button></div>
 </header>
-
 <main>
-
   <section class="identity">
-    <svg class="logo" viewBox="0 0 100 100" aria-label="OMNIX logo">
-      <path fill="currentColor" d="M50 3 C55 31 69 45 97 50 C69 55 55 69 50 97 C45 69 31 55 3 50 C31 45 45 31 50 3Z"/>
+    <svg class="logo arc-reactor" viewBox="0 0 120 120" role="img" aria-label="Arc reactor inspired JARVIS emblem">
+      <defs>
+        <radialGradient id="coreGlow"><stop offset="0" stop-color="#f7fff2"/><stop offset=".34" stop-color="#c8e9c0"/><stop offset=".7" stop-color="#718f69"/><stop offset="1" stop-color="#344c3b"/></radialGradient>
+        <linearGradient id="ringMetal" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#dce8d5"/><stop offset=".48" stop-color="#71836a"/><stop offset="1" stop-color="#344c3b"/></linearGradient>
+      </defs>
+      <circle cx="60" cy="60" r="54" fill="none" stroke="url(#ringMetal)" stroke-width="5"/>
+      <circle cx="60" cy="60" r="45" fill="none" stroke="currentColor" stroke-opacity=".55" stroke-width="2" stroke-dasharray="5 4"/>
+      <circle cx="60" cy="60" r="35" fill="none" stroke="url(#ringMetal)" stroke-width="5"/>
+      <circle cx="60" cy="60" r="25" fill="none" stroke="currentColor" stroke-opacity=".6" stroke-width="2"/>
+      <path d="M60 34 66 51 84 60 66 69 60 86 54 69 36 60 54 51Z" fill="url(#coreGlow)" stroke="#dcebd6" stroke-width="1.5"/>
+      <circle cx="60" cy="60" r="7" fill="#f4fff0"/>
+      <g fill="currentColor"><circle cx="60" cy="9" r="2.5"/><circle cx="111" cy="60" r="2.5"/><circle cx="60" cy="111" r="2.5"/><circle cx="9" cy="60" r="2.5"/></g>
     </svg>
-    <b>OMNIX</b>
-    <small id="status">● Ready</small>
+    <b>J.A.R.V.I.S.</b><small id="status">● Ready</small>
   </section>
-
   <div id="scroll">
-
     <section id="welcome">
-
-      <h1>How can I help?</h1>
-      <p>Your personal AI workspace.</p>
-
+      <h1>How can I help?</h1><p>Your personal AI assistant.</p>
       <div class="suggestions" aria-label="Suggested prompts">
-
-        <button type="button" data-prompt="Explain a difficult topic to me in simple words with examples.">
-          <span class="suggestion-icon">✦</span>
-          <span>Explain anything</span>
-        </button>
-
-        <button type="button" data-prompt="Research this topic in depth and provide reliable sources and citations: ">
-          <span class="suggestion-icon">⌕</span>
-          <span>Research a topic</span>
-        </button>
-
-        <button type="button" data-prompt="Help me write, review or debug this code: ">
-          <span class="suggestion-icon">⌘</span>
-          <span>Write or debug code</span>
-        </button>
-
-        <button type="button" data-prompt="Help me solve this problem step by step: ">
-          <span class="suggestion-icon">▤</span>
-          <span>Solve a problem</span>
-        </button>
-
+        <button type="button" data-prompt="Explain a difficult topic to me in simple words with an everyday example."><span class="suggestion-icon">✦</span><span>Explain a concept</span></button>
+        <button type="button" data-prompt="Research this topic in depth and provide reliable sources: "><span class="suggestion-icon">⌕</span><span>Research a topic</span></button>
+        <button type="button" data-prompt="Help me write, review or debug this code: "><span class="suggestion-icon">⌘</span><span>Write or debug code</span></button>
+        <button type="button" data-prompt="Help me solve this problem step by step: "><span class="suggestion-icon">▤</span><span>Solve a problem</span></button>
       </div>
-
     </section>
-
     <div id="messages" aria-live="polite"></div>
-
   </div>
 </main>
-
 <footer>
-
-  <div id="voiceIndicator" role="status" hidden>
-    <span class="voice-bars">
-      <i></i><i></i><i></i><i></i><i></i>
-    </span>
-    <span>Listening...</span>
-  </div>
-
-  <div id="preview" hidden>
-    <img id="thumb" alt="Selected image">
-    <button id="remove" type="button">Remove</button>
-  </div>
-
-  <div class="active-mode">
-    <span>More modes</span>
-    <select id="modeSelect" aria-label="AI mode">
-      <option value="general">General AI</option>
-      <option value="research">Deep research</option>
-      <option value="coding">Coding assistant</option>
-      <option value="study">Study & mathematics</option>
-      <option value="writing">Writing assistant</option>
-      <option value="summarize">Summarization</option>
-      <option value="translate">Translation</option>
-    </select>
-  </div>
-
+  <div id="voiceIndicator" role="status" hidden><span class="voice-bars"><i></i><i></i><i></i><i></i><i></i></span><span>Listening...</span></div>
+  <div id="preview" hidden><img id="thumb" alt="Selected image"><button id="remove" type="button">Remove</button></div>
+  <div class="active-mode"><span>Mode</span><select id="modeSelect" aria-label="AI mode">
+    <option value="general">General AI</option><option value="research">Deep research</option><option value="coding">Coding assistant</option><option value="study">Study & mathematics</option><option value="writing">Writing assistant</option><option value="summarize">Summarization</option><option value="translate">Translation</option>
+  </select></div>
   <form id="form">
-
-    <textarea
-      id="prompt"
-      rows="1"
-      placeholder="Ask OMNIX..."
-      aria-label="Message">
-    </textarea>
-
+    <textarea id="prompt" rows="1" placeholder="Ask J.A.R.V.I.S..." aria-label="Message"></textarea>
     <div class="tools">
-
-      <button id="attach" type="button" aria-label="Attach image">＋</button>
-
-      <input
-        id="file"
-        type="file"
-        accept="image/jpeg,image/png,image/webp"
-        hidden>
-
-      <button id="research" type="button" aria-pressed="false">
-        Web search
-      </button>
-
-      <button id="mic" type="button" aria-label="Voice input" aria-pressed="false">
-        🎙
-      </button>
-
+      <button id="attach" type="button" aria-label="Attach image">＋</button><input id="file" type="file" accept="image/jpeg,image/png,image/webp" hidden>
+      <button id="research" type="button" aria-pressed="false">Web search</button>
+      <button id="mic" type="button" aria-label="Voice input" aria-pressed="false">🎙</button>
       <button id="send" type="submit" aria-label="Send">↑</button>
-
     </div>
   </form>
-
-  <small class="foot">OMNIX · AI WORKSPACE</small>
-
+  <small class="foot">J.A.R.V.I.S. · PERSONAL AI ASSISTANT</small>
 </footer>
-
 <div id="overlay" hidden></div>
-
 <aside id="sidebar" hidden>
-
-  <div class="sidehead">
-    <b>OMNIX WORKSPACE</b>
-    <button id="close" aria-label="Close">×</button>
-  </div>
-
-  <button id="new">＋ New chat</button>
-  <button id="savePrompt">＋ Save current prompt</button>
-  <button id="settingsOpen">⚙ Workspace settings</button>
-  <button id="exportAll">↓ Export all chats</button>
-
-  <label class="search-label" for="chatSearch">
-    Search conversations
-  </label>
-
-  <input id="chatSearch" placeholder="Search chats...">
-
-  <p>Folders</p>
-  <div id="folders" class="folder-list"></div>
-
-  <button id="newFolder">＋ New folder</button>
-
-  <p>Saved prompts</p>
-  <div id="promptLibrary"></div>
-
-  <p>Recent chats</p>
-  <div id="history"></div>
-
+  <div class="sidehead"><b>J.A.R.V.I.S. WORKSPACE</b><button id="close" aria-label="Close">×</button></div>
+  <button id="new">＋ New chat</button><button id="savePrompt">＋ Save current prompt</button><button id="settingsOpen">⚙ Assistant settings</button><button id="exportAll">↓ Export all chats</button>
+  <label class="search-label" for="chatSearch">Search conversations</label><input id="chatSearch" placeholder="Search chats...">
+  <p>Folders</p><div id="folders" class="folder-list"></div><button id="newFolder">＋ New folder</button>
+  <p>Saved prompts</p><div id="promptLibrary"></div><p>Recent chats</p><div id="history"></div>
 </aside>
-
-<div id="settings" class="modal" hidden>
-
-  <div class="modal-card">
-
-    <div class="sidehead">
-      <b>WORKSPACE SETTINGS</b>
-      <button id="settingsClose">×</button>
-    </div>
-
-    <label for="customInstructions">Custom AI instructions</label>
-
-    <textarea
-      id="customInstructions"
-      rows="5"
-      placeholder="Example: Keep answers concise and explain technical terms.">
-    </textarea>
-
-    <p class="muted">
-      These instructions are sent with your messages from this browser.
-    </p>
-
-    <button id="saveSettings">Save settings</button>
-
-  </div>
-</div>
-
+<div id="settings" class="modal" hidden><div class="modal-card"><div class="sidehead"><b>ASSISTANT SETTINGS</b><button id="settingsClose">×</button></div>
+  <label for="customInstructions">Custom instructions</label><textarea id="customInstructions" rows="5" placeholder="Example: Keep answers concise and explain technical terms."></textarea>
+  <p class="muted">These instructions are sent with your messages from this browser.</p><button id="saveSettings">Save settings</button>
+</div></div>
 <div id="toast" role="status"></div>
-
 </div>
-</body>
-</html>
+</body></html>
