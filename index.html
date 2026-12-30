@@ -23,19 +23,11 @@
   <div id="scroll">
     <section id="welcome">
       <h1>How can I help?</h1><p>Your personal AI workspace.</p>
-      <div class="mode-grid">
-        <button data-mode="general">✦ General AI</button>
-        <button data-mode="research">⌕ Deep research</button>
-        <button data-mode="coding">⌘ Coding</button>
-        <button data-mode="study">▤ Study & maths</button>
-        <button data-mode="writing">✎ Writing</button>
-        <button data-mode="summarize">≡ Summarize</button>
-      </div>
-      <div class="suggestions">
-        <button data-prompt="Explain artificial intelligence in simple words.">Explain a concept</button>
-        <button data-prompt="Help me create a study plan.">Study planning</button>
-        <button data-prompt="Give me a creative project idea.">Generate ideas</button>
-        <button data-prompt="Help me write a professional message.">Writing assistant</button>
+      <div class="mode-grid" aria-label="Choose a mode">
+        <button data-mode="general"><span class="mode-icon">✦</span><span>General AI</span></button>
+        <button data-mode="research"><span class="mode-icon">⌕</span><span>Deep Research</span></button>
+        <button data-mode="coding"><span class="mode-icon">⌘</span><span>Coding</span></button>
+        <button data-mode="study"><span class="mode-icon">▤</span><span>Study & Maths</span></button>
       </div>
     </section>
     <div id="messages" aria-live="polite"></div>
@@ -44,7 +36,7 @@
 <footer>
   <div id="voiceIndicator" role="status" hidden><span class="voice-bars"><i></i><i></i><i></i><i></i><i></i></span><span>Listening...</span></div>
   <div id="preview" hidden><img id="thumb" alt="Selected image"><button id="remove" type="button">Remove</button></div>
-  <div class="active-mode"><span>Mode</span><select id="modeSelect" aria-label="AI mode">
+  <div class="active-mode"><span>More modes</span><select id="modeSelect" aria-label="AI mode">
     <option value="general">General AI</option><option value="research">Deep research</option><option value="coding">Coding assistant</option>
     <option value="study">Study & mathematics</option><option value="writing">Writing assistant</option><option value="summarize">Summarization</option><option value="translate">Translation</option>
   </select></div>
