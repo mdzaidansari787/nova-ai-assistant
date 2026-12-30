@@ -1,9 +1,85 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content"><title>OMNIX</title><link rel="stylesheet" href="styles.css"><script defer src="app.js"></script></head>
-<body><div id="app" class="app home">
-<header><button id="menu" aria-label="Chat history">☰</button><span>OMNIX</span><button id="theme" aria-label="Toggle theme">◐</button></header>
-<main><section class="identity"><svg class="logo" viewBox="0 0 100 100" aria-label="OMNIX logo"><path fill="currentColor" d="M50 3 C55 31 69 45 97 50 C69 55 55 69 50 97 C45 69 31 55 3 50 C31 45 45 31 50 3Z"/></svg><b>OMNIX</b><small id="status">● Ready</small></section>
-<div id="scroll"><section id="welcome"><h1>How can I help?</h1><p>Your personal AI assistant.</p><div class="suggestions"><button data-prompt="Explain artificial intelligence in simple words.">Explain a concept</button><button data-prompt="Help me create a study plan.">Study planning</button><button data-prompt="Give me a creative project idea.">Generate ideas</button><button data-prompt="Help me write a professional message.">Writing assistant</button></div></section><div id="messages" aria-live="polite"></div></div></main>
-<footer><div id="voiceIndicator" role="status" hidden><span class="voice-skull" aria-hidden="true">💀</span><span class="voice-bars" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span><span>Listening...</span></div><div id="preview" hidden><img id="thumb" alt="Selected photo"><button id="remove" type="button">Remove</button></div><form id="form"><textarea id="prompt" rows="1" placeholder="Ask OMNIX..." aria-label="Message"></textarea><div class="tools"><button id="attach" type="button" aria-label="Attach photo">＋</button><input id="file" type="file" accept="image/*" hidden><button id="research" type="button" aria-pressed="false">Research</button><button id="mic" type="button" aria-label="Voice input" aria-pressed="false"><span class="mic-normal">🎙</span><span class="mic-skull" aria-hidden="true">💀</span></button><button id="send" type="submit" aria-label="Send">↑</button></div></form><small class="foot">OMNIX · AI Assistant</small></footer>
-<div id="overlay" hidden></div><aside id="sidebar" hidden><div class="sidehead"><b>OMNIX</b><button id="close">×</button></div><button id="new">＋ New chat</button><p>Recent chats</p><div id="history"></div></aside><div id="toast" role="status"></div>
-</div></body></html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content">
+<meta name="theme-color" content="#e9e8e3">
+<title>OMNIX</title>
+<link rel="stylesheet" href="styles.css">
+<script defer src="app.js"></script>
+</head>
+<body>
+<div id="app" class="app home">
+<header>
+  <button id="menu" aria-label="Open workspace">☰</button>
+  <span>OMNIX</span>
+  <div class="head-actions"><button id="searchOpen" aria-label="Search chats">⌕</button><button id="theme" aria-label="Toggle theme">◐</button></div>
+</header>
+<main>
+  <section class="identity">
+    <svg class="logo" viewBox="0 0 100 100" aria-label="OMNIX logo"><path fill="currentColor" d="M50 3 C55 31 69 45 97 50 C69 55 55 69 50 97 C45 69 31 55 3 50 C31 45 45 31 50 3Z"/></svg>
+    <b>OMNIX</b><small id="status">● Ready</small>
+  </section>
+  <div id="scroll">
+    <section id="welcome">
+      <h1>How can I help?</h1><p>Your personal AI workspace.</p>
+      <div class="mode-grid">
+        <button data-mode="general">✦ General AI</button>
+        <button data-mode="research">⌕ Deep research</button>
+        <button data-mode="coding">⌘ Coding</button>
+        <button data-mode="study">▤ Study & maths</button>
+        <button data-mode="writing">✎ Writing</button>
+        <button data-mode="summarize">≡ Summarize</button>
+      </div>
+      <div class="suggestions">
+        <button data-prompt="Explain artificial intelligence in simple words.">Explain a concept</button>
+        <button data-prompt="Help me create a study plan.">Study planning</button>
+        <button data-prompt="Give me a creative project idea.">Generate ideas</button>
+        <button data-prompt="Help me write a professional message.">Writing assistant</button>
+      </div>
+    </section>
+    <div id="messages" aria-live="polite"></div>
+  </div>
+</main>
+<footer>
+  <div id="voiceIndicator" role="status" hidden><span class="voice-bars"><i></i><i></i><i></i><i></i><i></i></span><span>Listening...</span></div>
+  <div id="preview" hidden><img id="thumb" alt="Selected image"><button id="remove" type="button">Remove</button></div>
+  <div class="active-mode"><span>Mode</span><select id="modeSelect" aria-label="AI mode">
+    <option value="general">General AI</option><option value="research">Deep research</option><option value="coding">Coding assistant</option>
+    <option value="study">Study & mathematics</option><option value="writing">Writing assistant</option><option value="summarize">Summarization</option><option value="translate">Translation</option>
+  </select></div>
+  <form id="form">
+    <textarea id="prompt" rows="1" placeholder="Ask OMNIX..." aria-label="Message"></textarea>
+    <div class="tools">
+      <button id="attach" type="button" aria-label="Attach image">＋</button><input id="file" type="file" accept="image/jpeg,image/png,image/webp" hidden>
+      <button id="research" type="button" aria-pressed="false">Web search</button>
+      <button id="mic" type="button" aria-label="Voice input" aria-pressed="false">🎙</button>
+      <button id="send" type="submit" aria-label="Send">↑</button>
+    </div>
+  </form>
+  <small class="foot">OMNIX · AI WORKSPACE</small>
+</footer>
+<div id="overlay" hidden></div>
+<aside id="sidebar" hidden>
+  <div class="sidehead"><b>OMNIX WORKSPACE</b><button id="close" aria-label="Close">×</button></div>
+  <button id="new">＋ New chat</button>
+  <button id="savePrompt">＋ Save current prompt</button>
+  <button id="settingsOpen">⚙ Workspace settings</button>
+  <button id="exportAll">↓ Export all chats</button>
+  <label class="search-label" for="chatSearch">Search conversations</label><input id="chatSearch" placeholder="Search chats...">
+  <p>Folders</p><div id="folders" class="folder-list"></div>
+  <button id="newFolder">＋ New folder</button>
+  <p>Saved prompts</p><div id="promptLibrary"></div>
+  <p>Recent chats</p><div id="history"></div>
+</aside>
+<div id="settings" class="modal" hidden>
+  <div class="modal-card"><div class="sidehead"><b>WORKSPACE SETTINGS</b><button id="settingsClose">×</button></div>
+    <label for="customInstructions">Custom AI instructions</label>
+    <textarea id="customInstructions" rows="5" placeholder="Example: Keep answers concise and explain technical terms."></textarea>
+    <p class="muted">These instructions are sent with your messages from this browser.</p>
+    <button id="saveSettings">Save settings</button>
+  </div>
+</div>
+<div id="toast" role="status"></div>
+</div>
+</body></html>
